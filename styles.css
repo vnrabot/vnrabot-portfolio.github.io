@@ -1,248 +1,530 @@
 :root {
     --p5-red: #d30000;
-    --p5-black: #000000;
-    --p5-white: #ffffff;
-    /* Default Slash Variables */
-    --slash-color: var(--p5-red);
+    --p5-black: #000;
+    --p5-white: #fff;
     --slash-path: polygon(20% 0%, 100% 0%, 80% 100%, 0% 100%);
+    --p5-font: 'Anton', 'Impact', sans-serif;
+    --body-font: 'Arsenal', sans-serif;
 }
 
-/* The navigation menu */
-.menu {
-    display: flex;
-    flex-direction: column;
-    /* Stack buttons vertically */
-    align-items: center;
-    gap: 10px;
-}
-
-/* The container for our dynamic background effects */
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -2;
-    transition: opacity 0.1s steps(2);
-    /* Snap on/off instead of a slow fade */
-    opacity: 0;
-    pointer-events: none;
-}
-
-/* SHARDS STYLE: Random geometric triangles */
-body.bg-shards::before {
-    opacity: 1;
-    background-color: var(--p5-black);
-    background-image:
-        linear-gradient(45deg, var(--p5-red) 25%, transparent 25%),
-        linear-gradient(-45deg, var(--p5-red) 25%, transparent 25%);
-    background-size: 100px 100px;
-    clip-path: polygon(0% 0%, 40% 0%, 20% 50%, 60% 100%, 0% 100%);
-}
-
-/* STRIPES STYLE: Aggressive Caution Tape look */
-body.bg-stripes::before {
-    opacity: 1;
-    background: repeating-linear-gradient(45deg,
-            var(--p5-red),
-            var(--p5-red) 50px,
-            var(--p5-black) 50px,
-            var(--p5-black) 100px);
-}
+* { box-sizing: border-box; }
 
 body {
+    margin: 0;
     background: var(--p5-black);
-    color: var(--p5-white);
-    font-family: 'Impact', sans-serif;
+    font-family: var(--p5-font);
     overflow: hidden;
 }
 
-body::after {
-    display: none;
+/* ---------- Home ---------- */
+.p5-container {
+    position: fixed;
+    inset: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.content { max-width: 100%; padding: 0 12px; }
+
+.menu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
 }
 
 .red-slash {
     position: fixed;
     top: 0;
-    right: -10%;
-    width: 60%;
-    height: 100%;
-    background: var(--p5-red);
-    clip-path: var(--p5-slash-path, polygon(20% 0%, 100% 0%, 80% 100%, 0% 100%));
+    right: 0;
     z-index: -1;
-    mix-blend-mode: normal;
-    /* Forced normal to prevent color shifting */
-    transition: all 0.15s steps(2);
-    /* Snappy P5 transition */
+    width: 60%;
+    height: 100dvh;
+    background: var(--p5-red);
+    clip-path: var(--slash-path);
+    animation: float-slash 6s ease-in-out infinite;
+    transition: clip-path 0.2s steps(3);
 }
 
-/* Update the button for centering */
+body.bg-pulse .red-slash { --slash-path: polygon(10% 0%, 100% 0%, 90% 100%, 0% 100%); }
+
+.glitch-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 30px;
+    font-family: 'Racing Sans One', var(--p5-font);
+    font-size: clamp(2.6rem, min(9vw, 10.5vh), 5.6rem);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--p5-white);
+    text-shadow: 0.06em 0.06em 0 var(--p5-red), 0.12em 0.12em 0 var(--p5-black);
+    transform: rotate(-3deg) skewX(-3deg);
+    transition: transform 0.1s steps(2);
+}
+
+.nm { display: block; width: fit-content; }
+.nm2 { margin: 0.04em 0 0 0.9em; }
+
+body.bg-pulse .glitch-text { transform: rotate(-6deg) skewX(-6deg) scale(1.05); }
+
 .p5-btn {
     display: block;
-    background: var(--p5-white);
-    padding: 10px 60px;
-    /* Wider for more impact */
+    width: fit-content;
     margin: 10px;
-    font-size: 2.5rem;
+    padding: 10px clamp(30px, 8vw, 60px);
+    font-family: inherit;
+    font-size: clamp(1.7rem, min(5.5vw, 5vh), 2.8rem);
+    letter-spacing: 0.04em;
+    background: var(--p5-white);
+    color: var(--p5-black);
     border: none;
+    cursor: pointer;
     transform: skewX(-20deg) rotate(-2deg);
     transition: 0.15s;
-    cursor: pointer;
-    width: fit-content;
 }
 
-/* Hover adjustment for center layout */
-.p5-btn:hover {
+.p5-btn.selected,
+.p5-btn:focus-visible {
     background: var(--p5-red);
-    color: white;
-    transform: skewX(-20deg) rotate(-2deg) scale(1.1);
-    /* Removed translateX to keep it centered */
-    box-shadow: -10px 10px 0px var(--p5-black);
+    color: var(--p5-white);
+    outline: 3px solid var(--p5-white);
+    outline-offset: 3px;
+    transform: skewX(-20deg) scale(1.1) translateX(-10px);
+    box-shadow: 15px 15px 0 var(--p5-black);
 }
 
-/* THE POPUP: Tilted and high contrast */
+.noscript { color: var(--p5-white); text-align: center; }
+.noscript a { color: var(--p5-white); }
+
+.sound-toggle {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: bold;
+    background: var(--p5-black);
+    color: var(--p5-white);
+    border: 2px solid var(--p5-white);
+    cursor: pointer;
+    transform: skewX(-12deg);
+}
+
+.sound-toggle:hover,
+.sound-toggle:focus-visible,
+.sound-toggle[aria-pressed="true"] { background: var(--p5-red); }
+
+/* ---------- Popup ---------- */
 .overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.85);
     z-index: 10;
     justify-content: center;
     align-items: center;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
 }
 
 .popup-window {
-    background: var(--p5-white);
-    color: var(--p5-black);
-    padding: 50px;
-    width: 70%;
-    transform: rotate(-3deg) skewX(-5deg);
-    border: 8px solid var(--p5-red);
-    box-shadow: 20px 20px 0px var(--p5-black);
-}
-
-/* Specific reactions for the Slash */
-body.bg-shards {
-    --slash-color: #ff1a1a;
-    /* Brighter red */
-    --slash-path: polygon(10% 0%, 100% 0%, 90% 100%, 15% 100%);
-    /* Sharper tilt */
-    --p5-bg-color: var(--p5-black);
-}
-
-body.bg-stripes {
-    --slash-color: var(--p5-white);
-    /* Flash to white for high contrast */
-    --slash-path: polygon(30% 0%, 100% 0%, 70% 100%, 0% 100%);
-    /* Narrower */
-}
-
-/* This adds a textured overlay that only shows up when a button is hovered */
-.red-slash::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 0.2s;
-    background-size: 20px 20px;
-}
-
-/* When hovering 'shards', add a black dot pattern to the red slash */
-body.bg-shards .red-slash::after {
-    opacity: 1;
-    background-image: radial-gradient(var(--p5-black) 20%, transparent 20%);
-}
-
-/* When hovering 'stripes', add black stripes to the red slash */
-body.bg-stripes .red-slash::after {
-    opacity: 1;
-    background: repeating-linear-gradient(90deg,
-            transparent,
-            transparent 10px,
-            var(--p5-black) 10px,
-            var(--p5-black) 20px);
-}
-
-.content {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    width: 100vw;
-    z-index: 5;
-    text-align: center;
+    isolation: isolate;
+    width: 80%;
+    max-width: 900px;
+    padding: 40px;
+    animation: p5-pop 0.2s steps(3) 0.12s both;
 }
 
-/* The glitchy title */
-.glitch-text {
-    font-size: 8rem;
-    font-style: italic;
-    text-transform: uppercase;
-    margin-bottom: 40px;
+/* Layers: white paper (upright, readable) over a tilted red slab with a black offset. */
+.popup-window::before,
+.popup-window::after { content: ""; position: absolute; }
+.popup-window::before { inset: 0; background: var(--p5-white); z-index: -1; }
+.popup-window::after {
+    inset: -10px;
+    background: var(--p5-red);
+    transform: rotate(-2deg);
+    box-shadow: 16px 16px 0 var(--p5-black);
+    z-index: -2;
+}
+
+#popup-content {
+    max-height: calc(100dvh - 160px);
+    overflow-y: auto;
+    padding: 4px 12px 8px 4px;
+}
+
+.p5-title {
+    display: inline-block;
+    margin: -12px 0 0 -24px;
+    padding: 2px 18px 4px;
+    font-size: 2.4rem;
+    line-height: 1.1;
     background: var(--p5-black);
     color: var(--p5-white);
-    padding: 0 30px;
-    transform: rotate(-3deg) skewX(-10deg);
-    box-shadow: 15px 15px 0px var(--p5-red);
-    letter-spacing: -5px;
+    transform: rotate(-1deg) skewX(-10deg);
 }
 
-/* Offset the second button slightly to the right to keep that "hand-drawn" messy look */
-.menu button:nth-child(even) {
-    margin-left: 40px;
-    transform: skewX(-20deg) rotate(2deg);
-    /* Rotate opposite way */
-}
-
-.menu button:nth-child(odd) {
-    margin-right: 40px;
-}
-
-/* SHARDS - Red "Shatter" on Black */
-body.bg-shards::before {
-    opacity: 1;
-    background-color: var(--p5-black);
-    background-image: conic-gradient(from 0deg at 50% 50%, var(--p5-red) 0deg 20deg, transparent 20deg 50deg, var(--p5-red) 50deg 110deg, var(--p5-black) 110deg 200deg, var(--p5-red) 200deg 230deg, transparent 230deg 300deg, var(--p5-red) 300deg 360deg);
-}
-
-body.bg-shards .red-slash {
-    --slash-path: polygon(10% 0, 100% 0, 90% 100%, 0% 100%);
-    filter: brightness(1.5);
-}
-
-/* STRIPES - High Contrast White/Red */
-body.bg-stripes::before {
-    opacity: 1;
-    background: repeating-linear-gradient(-45deg, var(--p5-red), var(--p5-red) 40px, var(--p5-white) 40px, var(--p5-white) 80px);
-}
-
-body.bg-stripes .red-slash {
+.close-btn {
+    position: absolute;
+    top: -20px;
+    right: -20px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-weight: bold;
     background: var(--p5-black);
-    --slash-path: polygon(40% 0, 100% 0, 60% 100%, 0% 100%);
+    color: var(--p5-white);
+    border: none;
+    cursor: pointer;
+    transform: rotate(5deg);
+    transition: 0.1s steps(2);
 }
 
-/* NOISE - Comic Book Halftone */
-body.bg-noise::before {
-    opacity: 1;
-    background-color: var(--p5-red);
-    background-image: radial-gradient(var(--p5-black) 25%, transparent 26%);
-    background-size: 12px 12px;
-}
-
-body.bg-noise .red-slash {
-    background: var(--p5-white);
-    mix-blend-mode: difference;
-}
-
-/* PULSE - Inverted Minimalist */
-body.bg-pulse::before {
-    opacity: 1;
-    background: radial-gradient(circle, var(--p5-white) 10%, var(--p5-black) 11%, var(--p5-black) 30%, var(--p5-white) 31%, var(--p5-white) 50%, var(--p5-black) 51%);
-    background-size: 300px 300px;
-}
-
-body.bg-pulse .red-slash {
+.close-btn:hover,
+.close-btn:focus-visible {
     background: var(--p5-red);
-    transform: translateX(-50px) skewX(-20deg);
+    outline: 3px solid var(--p5-black);
+    outline-offset: 2px;
+    transform: rotate(0deg) scale(1.1);
+}
+
+.mission-container {
+    display: flex;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.mission-list { flex: 1; margin: 0; padding: 0; list-style: none; }
+
+.intel-pane {
+    flex: 2;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+}
+
+.intel-title {
+    margin: 0;
+    font-size: 2rem;
+    line-height: 1.05;
+    color: var(--p5-black);
+}
+
+.intel-desc {
+    margin: 0 0 8px;
+    font-family: var(--body-font);
+    font-size: 1.15rem;
+    line-height: 1.25;
+}
+
+/* ---------- Projects ---------- */
+.mission-list li { margin-bottom: 10px; }
+
+.mission-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 8px 28px 8px 14px;
+    font-family: inherit;
+    font-size: 1.15rem;
+    text-align: left;
+    background: transparent;
+    color: var(--p5-black);
+    border: none;
+    cursor: pointer;
+    clip-path: polygon(0% 0%, 97% 0%, 100% 100%, 3% 100%);
+    transition: all 0.1s steps(2);
+}
+
+.mission-btn:hover,
+.mission-btn:focus-visible,
+.active-mission .mission-btn {
+    background: var(--p5-red);
+    color: var(--p5-white);
+}
+
+.mission-btn:hover,
+.mission-btn:focus-visible { transform: translateX(10px) skewX(-5deg); outline: none; }
+
+.video-preview {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    order: -1;
+    overflow: hidden;
+    background: #000 url('./assets/loading-glitch.gif') center / cover no-repeat;
+    border: 4px solid var(--p5-black);
+}
+
+.video-preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-overlay { position: absolute; inset: 0; }
+
+.stack-icons { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.red-tag,
+.role-tag {
+    padding: 5px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.red-tag {
+    background: var(--p5-red);
+    color: var(--p5-white);
+    transform: rotate(-3deg);
+    clip-path: polygon(0% 15%, 100% 0%, 95% 100%, 5% 85%);
+}
+
+.role-tag {
+    background: var(--p5-black);
+    color: var(--p5-white);
+    transform: rotate(-3deg);
+}
+
+.highlights { margin: 0; padding-left: 20px; font-family: var(--body-font); font-size: 1.1rem; }
+.highlights:empty { display: none; }
+
+.project-link {
+    width: fit-content;
+    padding: 8px 20px;
+    font-weight: bold;
+    text-decoration: none;
+    background: var(--p5-black);
+    color: var(--p5-white);
+    transform: skewX(-12deg);
+}
+
+.project-link:hover,
+.project-link:focus-visible { background: var(--p5-red); }
+.project-link[hidden] { display: none; }
+
+/* ---------- Skills ---------- */
+.skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; width: 100%; }
+
+.skill-group {
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.06);
+    border-left: 4px solid var(--p5-black);
+    transform: skewX(-2deg);
+}
+
+.category-header {
+    width: fit-content;
+    margin-bottom: 10px;
+    padding: 2px 10px;
+    font-family: var(--p5-font);
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    background: var(--p5-black);
+    color: var(--p5-white);
+}
+
+.tag-container { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- Contact ---------- */
+.contact-block { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 5px;
+    background: rgba(0, 0, 0, 0.05);
+    transform: skewX(-10deg);
+    transition: 0.1s steps(2);
+}
+
+.contact-item:hover,
+.contact-item:focus-within { background: var(--p5-black); }
+
+.contact-item a {
+    display: inline-block;
+    transform: skewX(10deg);
+    color: var(--p5-black);
+    font-family: var(--body-font);
+    font-size: 1.1rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.contact-item:hover a,
+.contact-item:focus-within a { color: var(--p5-white); }
+
+.contact-item a:focus-visible { outline: 2px solid var(--p5-red); outline-offset: 2px; }
+
+.contact-item .red-tag {
+    min-width: 80px;
+    font-size: 0.8rem;
+    text-align: center;
+    transform: skewX(10deg);
+}
+
+/* ---------- Intro sequence ---------- */
+body.intro .name-card { animation: name-slam 0.45s cubic-bezier(0.2, 1.3, 0.4, 1) 0.35s backwards; }
+
+body.intro .p5-btn { animation: btn-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.15) calc(0.7s + var(--i, 0) * 0.08s) backwards; }
+.p5-btn:nth-of-type(2) { --i: 1; }
+.p5-btn:nth-of-type(3) { --i: 2; }
+.p5-btn:nth-of-type(4) { --i: 3; }
+
+/* ---------- Menu cursor ---------- */
+.menu-marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    font-size: 2.2rem;
+    line-height: 1;
+    color: var(--p5-red);
+    -webkit-text-stroke: 2px var(--p5-white);
+    paint-order: stroke fill;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 0.12s steps(3), opacity 0.1s steps(2);
+}
+
+.menu-marker.ready { opacity: 1; }
+
+/* ---------- Wipe transitions ---------- */
+.sweep {
+    position: fixed;
+    inset: 0;
+    z-index: 11;
+    background: var(--p5-red);
+    pointer-events: none;
+    clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%);
+}
+
+.sweep.run { animation: slash-sweep 0.4s steps(8); }
+.intel-pane.cut { animation: pane-cut 0.22s steps(4); }
+
+/* ---------- Animations ---------- */
+@keyframes name-slam {
+    from { transform: translateX(-110vw) rotate(-8deg); }
+    to { transform: none; }
+}
+
+@keyframes btn-in {
+    from { transform: translateX(-120vw) skewX(-20deg) rotate(-2deg); }
+    to { transform: skewX(-20deg) rotate(-2deg); }
+}
+
+@keyframes slash-sweep {
+    0% { clip-path: polygon(-20% 0, -20% 0, -40% 100%, -40% 100%); }
+    45% { clip-path: polygon(-20% 0, 120% 0, 100% 100%, -40% 100%); }
+    100% { clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%); }
+}
+
+@keyframes pane-cut {
+    from { clip-path: polygon(0 0, 0 0, -10% 100%, -10% 100%); }
+    to { clip-path: polygon(0 0, 115% 0, 105% 100%, -10% 100%); }
+}
+@keyframes float-slash {
+    0%, 100% { transform: scale(1) translateX(0); }
+    50% { transform: scale(1.05) translateX(20px); }
+}
+
+@keyframes p5-pop {
+    from { transform: translateX(-60px) scale(0.94); }
+    to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .sweep { display: none; }
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+    .glitch-text { margin-bottom: 18px; }
+    .p5-btn { margin: 6px; }
+    .sound-toggle { left: 10px; bottom: 10px; }
+
+    .popup-window {
+        width: 92%;
+        padding: 20px 14px;
+        animation: none;
+    }
+
+    .close-btn { top: -16px; right: -8px; }
+    #popup-content { max-height: calc(100dvh - 120px); }
+
+    .mission-container { flex-direction: column; gap: 15px; }
+    .mission-list { flex: none; }
+    .mission-btn { padding: 6px 12px; font-size: 1rem; }
+    .skills-grid { grid-template-columns: 1fr; }
+    .intel-title { font-size: 1.5rem; }
+    .intel-desc { font-size: 1rem; }
+}
+
+/* ---------- Typography (Anton is single-weight: no faux bold) ---------- */
+.close-btn, .mission-btn, .sound-toggle, .project-link, .red-tag, .role-tag,
+.category-header, .intel-title, .p5-title, .glitch-text { font-weight: 400; letter-spacing: 0.04em; }
+
+/* ---------- Home ribbon ---------- */
+.ribbon {
+    display: block;
+    width: fit-content;
+    max-width: 92vw;
+    margin: 0 auto 36px;
+    padding: 6px 24px 8px;
+    text-align: center;
+    background: var(--p5-white);
+    color: var(--p5-black);
+    transform: rotate(-3deg) skewX(-10deg) translateX(36px);
+    box-shadow: 6px 6px 0 var(--p5-red);
+}
+
+.ribbon strong { display: block; font-weight: 400; font-size: clamp(1.1rem, 3vw, 1.6rem); letter-spacing: 0.1em; }
+
+/* ---------- Project thumbnails ---------- */
+.mission-thumb { flex: none; width: 72px; aspect-ratio: 16 / 9; object-fit: cover; border: 2px solid var(--p5-black); }
+
+@media (max-width: 768px) {
+    .ribbon { transform: rotate(-3deg) skewX(-10deg); margin-bottom: 24px; }
+    .p5-title { margin-left: 0; font-size: 1.9rem; }
+    .mission-thumb { width: 56px; }
+}
+
+/* ---------- Intro ---------- */
+.sweep.top { z-index: 30; }
+body.pre .name-card, body.pre .menu { visibility: hidden; }
+
+/* ---------- Background scenes (body class scene-1 / scene-2 / scene-3) ---------- */
+:root { --halftone: radial-gradient(rgba(0, 0, 0, 0.28) 2px, transparent 2.6px) 0 0 / 14px 14px; }
+
+body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+.p5-container::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+
+/* Scene 1: dark stage. Red frames the edges so the name sits on dark. */
+body.scene-1::before { background: repeating-linear-gradient(115deg, #070707 0 36px, #111 36px 72px); }
+body.scene-1::after {
+    inset: auto auto 0 0;
+    width: 24%;
+    height: 36%;
+    background: var(--halftone), var(--p5-red);
+    clip-path: polygon(0 30%, 100% 0, 72% 100%, 0 100%);
+}
+body.scene-1 .red-slash { width: 36%; background: var(--halftone), var(--p5-red); --slash-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); }
+body.scene-1.bg-pulse .red-slash { --slash-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+body.scene-1 .p5-container::before { background: radial-gradient(ellipse 50% 42% at 50% 42%, rgba(255, 255, 255, 0.11), transparent 72%); }
+
+@media (max-width: 768px) {
+    body.scene-1 .red-slash { width: 46%; }
 }
