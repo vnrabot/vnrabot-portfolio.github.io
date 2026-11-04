@@ -80,11 +80,11 @@ const projectData = {
         title: "Fill This Hole",
         video: "",
         images: [
-            "https://play-lh.googleusercontent.com/PMBULRV_Gw3cb_FgiAqyYBN6uw9Nv9KwrGZEV6YAXEhfftKpQFm00dfjJTAHVTjCwxkSHjJAVL53zJarBI0dDw=w526-h296",
-            "https://play-lh.googleusercontent.com/3EYFfMTpP3MiA2nRXoI_sTSuSP9ZV1D-q_0d5ss1i5cupDVFpJtKqRP40oyEKoFXZaMWqkOsffsAV4s9NptyBA=w526-h296",
-            "https://play-lh.googleusercontent.com/BfETwp8A1oZQkYoQJhZtyc_3nYXd0iITk76wwh6igEvZCErb77ajAUY_jQHm--tDq7H9r4RTCJmozwmAFAgdlg=w526-h296",
-            "https://play-lh.googleusercontent.com/Zr_BdFxeT6KRd1SzXTpGt0naylhZKo0t51yLqjwPxwplO1iJKBmRy9GIsGLxo1Gdty6RExD-pju5m4iitixvaQ=w526-h296",
-            "https://play-lh.googleusercontent.com/nt-apPpmqUMw9FrWGZjkPSiOspZQcE74rHiaBe4r8XTR4VPZdtc5dBhsq-T2gVHCdoFEBfT-KPH7Ca3gVVhnsFU=w526-h296"
+            "https://play-lh.googleusercontent.com/PMBULRV_Gw3cb_FgiAqyYBN6uw9Nv9KwrGZEV6YAXEhfftKpQFm00dfjJTAHVTjCwxkSHjJAVL53zJarBI0dDw=w540",
+            "https://play-lh.googleusercontent.com/3EYFfMTpP3MiA2nRXoI_sTSuSP9ZV1D-q_0d5ss1i5cupDVFpJtKqRP40oyEKoFXZaMWqkOsffsAV4s9NptyBA=w540",
+            "https://play-lh.googleusercontent.com/BfETwp8A1oZQkYoQJhZtyc_3nYXd0iITk76wwh6igEvZCErb77ajAUY_jQHm--tDq7H9r4RTCJmozwmAFAgdlg=w540",
+            "https://play-lh.googleusercontent.com/Zr_BdFxeT6KRd1SzXTpGt0naylhZKo0t51yLqjwPxwplO1iJKBmRy9GIsGLxo1Gdty6RExD-pju5m4iitixvaQ=w540",
+            "https://play-lh.googleusercontent.com/nt-apPpmqUMw9FrWGZjkPSiOspZQcE74rHiaBe4r8XTR4VPZdtc5dBhsq-T2gVHCdoFEBfT-KPH7Ca3gVVhnsFU=w540"
         ],
         desc: "A satisfying black hole puzzle game for Android. Guide a hungry hole around each level, swallow objects to grow bigger, and clear the board before time runs out.",
         role: "Unity Developer",
@@ -100,11 +100,11 @@ const projectData = {
         title: "Blockstone Island",
         video: "",
         images: [
-            "https://play-lh.googleusercontent.com/ZhktZZGgyKQ-gURW6P4Dwq64Zd7bsj6wO-wRmOqIpcMdAQsqr-1QD1IFM354ACk73yB1PCR1HUnW6jlVhEaMORU=w526-h296",
-            "https://play-lh.googleusercontent.com/dX36vd8WcdK2Tmuae2K0kO920pBXQFUwnHF4aVTslwTcbYmeVTouAlogRdEEypv6taEON8ekFIKqBDrptWcx=w526-h296",
-            "https://play-lh.googleusercontent.com/vsV7grONaefMbFW-f6mLNX1LPANnazO92BqjlWcNMjLXWvCqqLruDpY7kctvC5MaTTKD5pt07p6js6eDyFHI=w526-h296",
-            "https://play-lh.googleusercontent.com/pkeg1gvUwQ3jktl7hS0jw1mm5m-HN6fi9Z0r67yIWZUG_S_Y00gMgpFUnqAg6sM65Y2CJLVOmA6VV8Nc8cT7gQ=w526-h296",
-            "https://play-lh.googleusercontent.com/yf6oZayQHKgab11OuS4qsE4kB09hqz1TpXp05nS5dD4pxwCFA8yTA0knlzv3wi45LGdeo_KuhtZRPpMssUZA=w526-h296"
+            "https://play-lh.googleusercontent.com/ZhktZZGgyKQ-gURW6P4Dwq64Zd7bsj6wO-wRmOqIpcMdAQsqr-1QD1IFM354ACk73yB1PCR1HUnW6jlVhEaMORU=w540",
+            "https://play-lh.googleusercontent.com/dX36vd8WcdK2Tmuae2K0kO920pBXQFUwnHF4aVTslwTcbYmeVTouAlogRdEEypv6taEON8ekFIKqBDrptWcx=w540",
+            "https://play-lh.googleusercontent.com/vsV7grONaefMbFW-f6mLNX1LPANnazO92BqjlWcNMjLXWvCqqLruDpY7kctvC5MaTTKD5pt07p6js6eDyFHI=w540",
+            "https://play-lh.googleusercontent.com/pkeg1gvUwQ3jktl7hS0jw1mm5m-HN6fi9Z0r67yIWZUG_S_Y00gMgpFUnqAg6sM65Y2CJLVOmA6VV8Nc8cT7gQ=w540",
+            "https://play-lh.googleusercontent.com/yf6oZayQHKgab11OuS4qsE4kB09hqz1TpXp05nS5dD4pxwCFA8yTA0knlzv3wi45LGdeo_KuhtZRPpMssUZA=w540"
         ],
         desc: "A relaxing block puzzle adventure for Android. Clear puzzles to rebuild a village on a lost island, meet its shipwrecked survivors, and uncover the island's secrets.",
         role: "Unity Developer",
@@ -267,21 +267,26 @@ function showCard(container, data) {
     container.innerHTML = `<div class="video-card"><span>ANDROID</span><strong>${data.title}</strong></div>`;
 }
 
-// Screenshot preview: stepped cuts every few seconds. Falls back to the title card if an image fails.
+// Screenshot preview for the mobile games: portrait shots side by side, stepping across.
+// Falls back to the title card if the images fail to load.
 function showSlides(container, data) {
+    container.classList.add('slides');
+    container.style.backgroundImage = '';
+    container.innerHTML = `<div class="slide-strip">${data.images.map(src => `<img src="${src}" alt="${data.title} screenshot">`).join('')}</div>
+        <div class="slide-dots"></div>`;
+    const strip = container.querySelector('.slide-strip');
+    const imgs = [...strip.children];
+    const dotsEl = container.querySelector('.slide-dots');
+    const max = Math.max(0, strip.scrollWidth - container.clientWidth);
+    const stops = [...new Set(imgs.map(im => Math.min(im.offsetLeft - imgs[0].offsetLeft, max)))];
+    dotsEl.innerHTML = stops.map((_, n) => `<span${n === 0 ? ' class="on"' : ''}></span>`).join('');
+    imgs[0].addEventListener('error', () => { clearInterval(slideTimer); container.classList.remove('slides'); showCard(container, data); });
+    if (reduceMotion || stops.length < 2) return;
     let i = 0;
-    container.style.backgroundImage = 'none';
-    container.innerHTML = `<img class="slide-img" src="${data.images[0]}" alt="${data.title} screenshot">
-        <div class="slide-dots">${data.images.map((_, n) => `<span${n === 0 ? ' class="on"' : ''}></span>`).join('')}</div>`;
-    const img = container.querySelector('.slide-img');
-    const dots = container.querySelectorAll('.slide-dots span');
-    img.addEventListener('error', () => { clearInterval(slideTimer); showCard(container, data); });
-    if (reduceMotion || data.images.length < 2) return;
     slideTimer = setInterval(() => {
-        i = (i + 1) % data.images.length;
-        img.src = data.images[i];
-        restart(img, 'cut');
-        dots.forEach((d, n) => d.classList.toggle('on', n === i));
+        i = (i + 1) % stops.length;
+        strip.style.transform = `translateX(${-stops[i]}px)`;
+        [...dotsEl.children].forEach((d, n) => d.classList.toggle('on', n === i));
     }, 2800);
 }
 
@@ -310,6 +315,7 @@ function updateBriefing(key, immediate) {
         }
 
         clearInterval(slideTimer);
+        container.classList.remove('slides');
         if (data.video) {
             container.style.backgroundImage = `url("${thumb(data)}"), url("./assets/loading-glitch.gif")`;
             container.innerHTML = `
