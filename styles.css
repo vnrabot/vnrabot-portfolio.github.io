@@ -607,3 +607,31 @@ body.scene-1 .p5-container::before { background: radial-gradient(ellipse 50% 42%
     background: #111;
     border: 2px solid var(--p5-black);
 }
+
+/* ---------- Platform tag and screen-reader text ---------- */
+.platform-tag {
+    padding: 3px 12px;
+    font-size: 0.9rem;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    color: var(--p5-black);
+    background: var(--p5-white);
+    border: 2px solid var(--p5-black);
+    transform: rotate(-3deg);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.contact-block + .project-link { margin-top: 14px; }
+
+.skill-group:last-child:nth-child(odd) { grid-column: 1 / -1; }
