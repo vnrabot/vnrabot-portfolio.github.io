@@ -582,9 +582,6 @@ body.scene-1 .p5-container::before { background: radial-gradient(ellipse 50% 42%
 /* ---------- Screenshot preview ---------- */
 .slide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .slide-img.cut { animation: pane-cut 0.22s steps(4); }
-.slide-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
-.slide-dots span { width: 14px; height: 6px; background: rgba(255, 255, 255, 0.55); transform: skewX(-20deg); }
-.slide-dots span.on { background: var(--p5-red); }
 
 /* ---------- Portrait screenshot strip (mobile games) ---------- */
 .video-preview.slides { background: repeating-linear-gradient(115deg, #070707 0 20px, #111 20px 40px); }
@@ -595,11 +592,11 @@ body.scene-1 .p5-container::before { background: radial-gradient(ellipse 50% 42%
     left: 0;
     display: flex;
     gap: 8px;
-    width: max-content;
+    width: 100%;
+    justify-content: center;
     height: 100%;
     padding: 8px;
     box-sizing: border-box;
-    transition: transform 0.2s steps(4);
 }
 
 .slide-strip img {

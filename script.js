@@ -267,27 +267,17 @@ function showCard(container, data) {
     container.innerHTML = `<div class="video-card"><span>ANDROID</span><strong>${data.title}</strong></div>`;
 }
 
-// Screenshot preview for the mobile games: portrait shots side by side, stepping across.
+// Screenshot collection for the mobile games: portrait shots side by side, as many as fit.
 // Falls back to the title card if the images fail to load.
 function showSlides(container, data) {
     container.classList.add('slides');
     container.style.backgroundImage = '';
-    container.innerHTML = `<div class="slide-strip">${data.images.map(src => `<img src="${src}" alt="${data.title} screenshot">`).join('')}</div>
-        <div class="slide-dots"></div>`;
-    const strip = container.querySelector('.slide-strip');
-    const imgs = [...strip.children];
-    const dotsEl = container.querySelector('.slide-dots');
-    const max = Math.max(0, strip.scrollWidth - container.clientWidth);
-    const stops = [...new Set(imgs.map(im => Math.min(im.offsetLeft - imgs[0].offsetLeft, max)))];
-    dotsEl.innerHTML = stops.map((_, n) => `<span${n === 0 ? ' class="on"' : ''}></span>`).join('');
-    imgs[0].addEventListener('error', () => { clearInterval(slideTimer); container.classList.remove('slides'); showCard(container, data); });
-    if (reduceMotion || stops.length < 2) return;
-    let i = 0;
-    slideTimer = setInterval(() => {
-        i = (i + 1) % stops.length;
-        strip.style.transform = `translateX(${-stops[i]}px)`;
-        [...dotsEl.children].forEach((d, n) => d.classList.toggle('on', n === i));
-    }, 2800);
+    container.innerHTML = `<div class="slide-strip">${data.images.map(src => `<img src="${src}" alt="${data.title} screenshot">`).join('')}</div>`;
+    const imgs = [...container.querySelectorAll('.slide-strip img')];
+    const gap = 8;
+    const fit = Math.max(1, Math.floor((container.clientWidth - 16 + gap) / (imgs[0].offsetWidth + gap)));
+    imgs.slice(fit).forEach(im => im.remove());
+    imgs[0].addEventListener('error', () => { container.classList.remove('slides'); showCard(container, data); });
 }
 
 function updateBriefing(key, immediate) {
