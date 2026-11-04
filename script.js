@@ -3,10 +3,11 @@ const infoData = {
         title: "DEVELOPER SKILLS & TOOLS",
         categories: [
             { name: "Game Engines", techs: ["Unity (URP/HDRP)", "Unreal Engine"] },
-            { name: "Programming", techs: ["C++", "C#", "JavaScript", "TypeScript"] },
-            { name: "Core Expertise", techs: ["AI Programming", "AI Workflows", "Gameplay Systems", "Physics", "UI Dev"] },
+            { name: "Programming", techs: ["C#", "C++", "JavaScript", "TypeScript", "HTML5", "CSS3"] },
+            { name: "Core Expertise", techs: ["AI Programming", "AI Workflows", "Gameplay Systems", "Physics", "Animation Systems", "UI Dev"] },
             { name: "Optimization", techs: ["Memory Profiling", "Object Pooling", "Garbage Collection Management", "Draw Call Reduction"] },
-            { name: "DevOps & Tools", techs: ["Git", "Perforce", "Jira", "Notion", "Steam Deployment"] },
+            { name: "DevOps & Version Control", techs: ["Git", "Perforce", "Fork", "Bitbucket", "GitHub Desktop", "CLI", "Steam Deployment"] },
+            { name: "Project Tools", techs: ["Jira", "Notion", "ClickUp", "HackNPlan"] },
             { name: "AI Models", techs: ["Claude", "Gemini", "ChatGPT"] }
         ]
     },
@@ -23,6 +24,7 @@ const projectData = {
         title: "God of War: Sons of Sparta",
         video: "https://www.youtube.com/embed/eFhOo6NTt70",
         desc: "2D Metroidvania prequel developed with Mega Cat Studios. Explores the Agoge training of Kratos and Deimos in Laconia. First Greek-era entry since 2013, bridging the gap before 'Ascension'",
+        platform: "PS5",
         role: "Gameplay Engineer",
         stack: ["C#", "Unity"],
         highlights: [
@@ -37,6 +39,7 @@ const projectData = {
         title: "Five Nights at Freddy's: Into the Pit",
         video: "https://www.youtube.com/embed/2pTYUVB6-zM",
         desc: "Chronological stealth-horror. Solve temporal puzzles across multiple eras while evading a persistent, evolving threat. High-stakes survival mechanics where player choices impact secondary character outcomes.",
+        platform: "PC",
         role: "Platform Engineer",
         stack: ["DevOps", "Unity", "C#"],
         highlights: [
@@ -51,6 +54,7 @@ const projectData = {
         title: "WrestleQuest",
         video: "https://www.youtube.com/embed/nA2G7ClUyG8",
         desc: "TAG TEAM WITH DESTINY! Pro wrestling and RPG fantasy collide in the ultimate pixel powered adventure. “Macho Man” Randy Savage and tons of other icons offer guidance as you powerbomb your way to glory beyond the ring. This hero’s journey ain’t just an epic quest, it’s WRESTLEQUEST!",
+        platform: "PC",
         role: "Game Engineer",
         stack: ["Unity", "C#"],
         highlights: [
@@ -66,12 +70,12 @@ const projectData = {
         title: "Stressed Out",
         video: "https://www.youtube.com/embed/miwb-MI3W8w",
         desc: "Be a college student in the Philippines during the pandemic. Full of stressful and whacky scenarios, enjoy (or rage) as you go through your days as a full-time student stuck at home!",
+        platform: "PC",
         role: "Game Engineer",
         stack: ["Unity", "C#"],
         highlights: [
-            "Developed gameplay features and systems in Unity with C#.",
-            "Collaborated with the team to build, test, and iterate on the game.",
-            "Fixed bugs and helped polish the player experience."
+            "Handled UI integration across the game.",
+            "Built mini-games, including Woogle Docs (a typing game) and a bullet hell game."
         ],
         url: "https://senshilabs.itch.io/stressed-out",
         store: "ITCH.IO"
@@ -87,11 +91,13 @@ const projectData = {
             "https://play-lh.googleusercontent.com/nt-apPpmqUMw9FrWGZjkPSiOspZQcE74rHiaBe4r8XTR4VPZdtc5dBhsq-T2gVHCdoFEBfT-KPH7Ca3gVVhnsFU=w540"
         ],
         desc: "A satisfying black hole puzzle game for Android. Guide a hungry hole around each level, swallow objects to grow bigger, and clear the board before time runs out.",
+        platform: "ANDROID",
         role: "Unity Developer",
-        stack: ["Unity", "C#", "Android"],
+        stack: ["Unity", "C#"],
         highlights: [
-            "Worked as a Unity Developer on the game's Android mobile platform.",
-            "Built and maintained gameplay features in Unity with C#."
+            "Implemented Treasure Rush, a progression reward system.",
+            "Reworked the Daily Prize system.",
+            "Fixed bugs across the game."
         ],
         url: "https://play.google.com/store/apps/details?id=com.BountifulGames.FillThisHole",
         store: "GOOGLE PLAY"
@@ -107,11 +113,13 @@ const projectData = {
             "https://play-lh.googleusercontent.com/yf6oZayQHKgab11OuS4qsE4kB09hqz1TpXp05nS5dD4pxwCFA8yTA0knlzv3wi45LGdeo_KuhtZRPpMssUZA=w540"
         ],
         desc: "A relaxing block puzzle adventure for Android. Clear puzzles to rebuild a village on a lost island, meet its shipwrecked survivors, and uncover the island's secrets.",
+        platform: "ANDROID",
         role: "Unity Developer",
-        stack: ["Unity", "C#", "Android"],
+        stack: ["Unity", "C#"],
         highlights: [
-            "Worked as a Unity Developer on the game's Android mobile platform.",
-            "Built and maintained gameplay features in Unity with C#."
+            "Implemented booster reminders.",
+            "Worked on tasks across the UI overhaul.",
+            "Fixed bugs across the game."
         ],
         url: "https://play.google.com/store/apps/details?id=com.bountiful.blockstone",
         store: "GOOGLE PLAY"
@@ -188,7 +196,7 @@ const views = {
         <div class="mission-container">
             <div class="intel-pane">
                 <h3 class="intel-title">VINCENT GABRIEL V. RABOT</h3>
-                <p class="intel-desc">Software Engineer operating at the intersection of high-fidelity gameplay and clean architecture. With 3 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding, including AI-run worktrees for investigation and code review, to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
+                <p class="intel-desc">Game Developer operating at the intersection of high-fidelity gameplay and clean architecture. With 3 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding, including AI-run worktrees for investigation and code review, to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
                 <div class="stack-icons">${tags(['LOC: PHILIPPINES', 'RANK: MID-LEVEL', 'STATUS: ACTIVE'])}</div>
             </div>
         </div>`,
@@ -228,6 +236,7 @@ const views = {
             <div class="intel-pane">
                 <p class="intel-desc">Open to game programming roles and collaborations. The fastest way to reach me is email.</p>
                 ${contactBlock()}
+                <a class="project-link" href="assets/Vincent-Rabot-Resume.pdf" download>DOWNLOAD RÉSUMÉ</a>
             </div>
         </div>`
 };
@@ -285,8 +294,11 @@ function updateBriefing(key, immediate) {
     if (!data || key === currentProject) return;
     currentProject = key;
 
-    document.querySelectorAll('.mission-btn').forEach(b =>
-        b.parentElement.classList.toggle('active-mission', b.dataset.project === key));
+    document.querySelectorAll('.mission-btn').forEach(b => {
+        const on = b.dataset.project === key;
+        b.parentElement.classList.toggle('active-mission', on);
+        b.setAttribute('aria-current', String(on));
+    });
 
     const render = () => {
         const container = $('video-container');
@@ -294,7 +306,7 @@ function updateBriefing(key, immediate) {
 
         $('proj-title').textContent = data.title;
         $('proj-desc').textContent = data.desc;
-        $('tech-stack').innerHTML = `<span class="role-tag">${data.role}</span>` + tags(data.stack);
+        $('tech-stack').innerHTML = (data.platform ? `<span class="platform-tag">${data.platform}</span>` : '') + `<span class="role-tag">${data.role}</span>` + tags(data.stack);
         $('proj-highlights').innerHTML = (data.highlights || []).map(h => `<li>${h}</li>`).join('');
 
         const link = $('proj-link');
