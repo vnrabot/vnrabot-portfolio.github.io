@@ -4,9 +4,10 @@ const infoData = {
         categories: [
             { name: "Game Engines", techs: ["Unity (URP/HDRP)", "Unreal Engine"] },
             { name: "Programming", techs: ["C++", "C#", "JavaScript", "TypeScript"] },
-            { name: "Core Expertise", techs: ["AI Programming", "Gameplay Systems", "Physics", "UI Dev"] },
+            { name: "Core Expertise", techs: ["AI Programming", "AI Workflows", "Gameplay Systems", "Physics", "UI Dev"] },
             { name: "Optimization", techs: ["Memory Profiling", "Object Pooling", "Garbage Collection Management", "Draw Call Reduction"] },
-            { name: "DevOps & Tools", techs: ["Git", "Perforce", "Jira", "Notion", "Steam Deployment"] }
+            { name: "DevOps & Tools", techs: ["Git", "Perforce", "Jira", "Notion", "Steam Deployment"] },
+            { name: "AI Models", techs: ["Claude", "Gemini", "ChatGPT"] }
         ]
     },
     contact: {
@@ -24,8 +25,13 @@ const projectData = {
         desc: "2D Metroidvania prequel developed with Mega Cat Studios. Explores the Agoge training of Kratos and Deimos in Laconia. First Greek-era entry since 2013, bridging the gap before 'Ascension'",
         role: "Gameplay Engineer",
         stack: ["C#", "Unity"],
-        highlights: [],
-        url: ""
+        highlights: [
+            "Built the Settings and Accessibility systems.",
+            "Implemented gameplay features, including Campfire Events.",
+            "Developed workflow and pipeline improvements for the team."
+        ],
+        url: "https://www.playstation.com/en-us/games/god-of-war-sons-of-sparta/",
+        store: "PLAYSTATION STORE"
     },
     fnaf: {
         title: "Five Nights at Freddy's: Into the Pit",
@@ -33,36 +39,93 @@ const projectData = {
         desc: "Chronological stealth-horror. Solve temporal puzzles across multiple eras while evading a persistent, evolving threat. High-stakes survival mechanics where player choices impact secondary character outcomes.",
         role: "Platform Engineer",
         stack: ["DevOps", "Unity", "C#"],
-        highlights: [],
-        url: ""
+        highlights: [
+            "Handled platform engineering for the Steam Deck release.",
+            "Playtested builds to catch and report issues.",
+            "Implemented workflow and pipeline improvements."
+        ],
+        url: "https://store.steampowered.com/app/2638370/Five_Nights_at_Freddys_Into_the_Pit/",
+        store: "STEAM"
     },
     wq: {
         title: "WrestleQuest",
         video: "https://www.youtube.com/embed/nA2G7ClUyG8",
         desc: "TAG TEAM WITH DESTINY! Pro wrestling and RPG fantasy collide in the ultimate pixel powered adventure. “Macho Man” Randy Savage and tons of other icons offer guidance as you powerbomb your way to glory beyond the ring. This hero’s journey ain’t just an epic quest, it’s WRESTLEQUEST!",
-        role: "Unity Developer",
+        role: "Game Engineer",
         stack: ["Unity", "C#"],
-        highlights: [],
-        url: ""
+        highlights: [
+            "Implemented dynamic shadows.",
+            "Integrated assets into the game engine.",
+            "Fixed bugs and playtested builds.",
+            "Served as Steam release engineer."
+        ],
+        url: "https://store.steampowered.com/app/1867510/WrestleQuest/",
+        store: "STEAM"
     },
     so: {
         title: "Stressed Out",
         video: "https://www.youtube.com/embed/miwb-MI3W8w",
         desc: "Be a college student in the Philippines during the pandemic. Full of stressful and whacky scenarios, enjoy (or rage) as you go through your days as a full-time student stuck at home!",
-        role: "Programmer",
+        role: "Game Engineer",
         stack: ["Unity", "C#"],
-        highlights: [],
-        url: ""
+        highlights: [
+            "Developed gameplay features and systems in Unity with C#.",
+            "Collaborated with the team to build, test, and iterate on the game.",
+            "Fixed bugs and helped polish the player experience."
+        ],
+        url: "https://senshilabs.itch.io/stressed-out",
+        store: "ITCH.IO"
+    },
+    fth: {
+        title: "Fill This Hole",
+        video: "",
+        images: [
+            "https://play-lh.googleusercontent.com/PMBULRV_Gw3cb_FgiAqyYBN6uw9Nv9KwrGZEV6YAXEhfftKpQFm00dfjJTAHVTjCwxkSHjJAVL53zJarBI0dDw=w526-h296",
+            "https://play-lh.googleusercontent.com/3EYFfMTpP3MiA2nRXoI_sTSuSP9ZV1D-q_0d5ss1i5cupDVFpJtKqRP40oyEKoFXZaMWqkOsffsAV4s9NptyBA=w526-h296",
+            "https://play-lh.googleusercontent.com/BfETwp8A1oZQkYoQJhZtyc_3nYXd0iITk76wwh6igEvZCErb77ajAUY_jQHm--tDq7H9r4RTCJmozwmAFAgdlg=w526-h296",
+            "https://play-lh.googleusercontent.com/Zr_BdFxeT6KRd1SzXTpGt0naylhZKo0t51yLqjwPxwplO1iJKBmRy9GIsGLxo1Gdty6RExD-pju5m4iitixvaQ=w526-h296",
+            "https://play-lh.googleusercontent.com/nt-apPpmqUMw9FrWGZjkPSiOspZQcE74rHiaBe4r8XTR4VPZdtc5dBhsq-T2gVHCdoFEBfT-KPH7Ca3gVVhnsFU=w526-h296"
+        ],
+        desc: "A satisfying black hole puzzle game for Android. Guide a hungry hole around each level, swallow objects to grow bigger, and clear the board before time runs out.",
+        role: "Unity Developer",
+        stack: ["Unity", "C#", "Android"],
+        highlights: [
+            "Worked as a Unity Developer on the game's Android mobile platform.",
+            "Built and maintained gameplay features in Unity with C#."
+        ],
+        url: "https://play.google.com/store/apps/details?id=com.BountifulGames.FillThisHole",
+        store: "GOOGLE PLAY"
+    },
+    bsi: {
+        title: "Blockstone Island",
+        video: "",
+        images: [
+            "https://play-lh.googleusercontent.com/ZhktZZGgyKQ-gURW6P4Dwq64Zd7bsj6wO-wRmOqIpcMdAQsqr-1QD1IFM354ACk73yB1PCR1HUnW6jlVhEaMORU=w526-h296",
+            "https://play-lh.googleusercontent.com/dX36vd8WcdK2Tmuae2K0kO920pBXQFUwnHF4aVTslwTcbYmeVTouAlogRdEEypv6taEON8ekFIKqBDrptWcx=w526-h296",
+            "https://play-lh.googleusercontent.com/vsV7grONaefMbFW-f6mLNX1LPANnazO92BqjlWcNMjLXWvCqqLruDpY7kctvC5MaTTKD5pt07p6js6eDyFHI=w526-h296",
+            "https://play-lh.googleusercontent.com/pkeg1gvUwQ3jktl7hS0jw1mm5m-HN6fi9Z0r67yIWZUG_S_Y00gMgpFUnqAg6sM65Y2CJLVOmA6VV8Nc8cT7gQ=w526-h296",
+            "https://play-lh.googleusercontent.com/yf6oZayQHKgab11OuS4qsE4kB09hqz1TpXp05nS5dD4pxwCFA8yTA0knlzv3wi45LGdeo_KuhtZRPpMssUZA=w526-h296"
+        ],
+        desc: "A relaxing block puzzle adventure for Android. Clear puzzles to rebuild a village on a lost island, meet its shipwrecked survivors, and uncover the island's secrets.",
+        role: "Unity Developer",
+        stack: ["Unity", "C#", "Android"],
+        highlights: [
+            "Worked as a Unity Developer on the game's Android mobile platform.",
+            "Built and maintained gameplay features in Unity with C#."
+        ],
+        url: "https://play.google.com/store/apps/details?id=com.bountiful.blockstone",
+        store: "GOOGLE PLAY"
     }
 };
 
 const $ = (id) => document.getElementById(id);
-const thumb = (p) => 'https://i.ytimg.com/vi/' + p.video.split('/embed/')[1] + '/hqdefault.jpg';
+const thumb = (p) => p.video ? 'https://i.ytimg.com/vi/' + p.video.split('/embed/')[1] + '/hqdefault.jpg' : ((p.images && p.images[0]) || '');
 const overlay = $('popup-overlay');
 const content = $('popup-content');
 let lastTrigger = null;
 let currentProject = null;
 let briefingTimer = null;
+let slideTimer = null;
 let closing = false;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -125,17 +188,17 @@ const views = {
         <div class="mission-container">
             <div class="intel-pane">
                 <h3 class="intel-title">VINCENT GABRIEL V. RABOT</h3>
-                <p class="intel-desc">Software Engineer operating at the intersection of high-fidelity gameplay and clean architecture. With 3 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
+                <p class="intel-desc">Software Engineer operating at the intersection of high-fidelity gameplay and clean architecture. With 3 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding, including AI-run worktrees for investigation and code review, to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
                 <div class="stack-icons">${tags(['LOC: PHILIPPINES', 'RANK: MID-LEVEL', 'STATUS: ACTIVE'])}</div>
             </div>
         </div>`,
 
     projects: () => `
         <h2 class="p5-title" id="popup-heading">MISSION LOG</h2>
-        <div class="mission-container">
+        <div class="mission-container projects-view">
             <ul class="mission-list">
                 ${Object.entries(projectData).map(([key, p]) =>
-                    `<li><button type="button" class="mission-btn" data-project="${key}"><img class="mission-thumb" src="${thumb(p)}" alt="" loading="lazy" onerror="this.remove()"><span>${p.title}</span></button></li>`).join('')}
+                    `<li><button type="button" class="mission-btn" data-project="${key}">${thumb(p) ? `<img class="mission-thumb" src="${thumb(p)}" alt="" loading="lazy" onerror="this.remove()">` : '<span class="mission-thumb mission-thumb-empty" aria-hidden="true">★</span>'}<span>${p.title}</span></button></li>`).join('')}
             </ul>
             <div class="intel-pane">
                 <div class="video-preview" id="video-container"></div>
@@ -190,6 +253,7 @@ function hidePopup() {
 function finishClose() {
     if (!closing) return;
     clearTimeout(briefingTimer);
+    clearInterval(slideTimer);
     currentProject = null;
     overlay.style.display = 'none';
     content.innerHTML = '';
@@ -198,6 +262,29 @@ function finishClose() {
 }
 
 /* ---------- Project briefing ---------- */
+function showCard(container, data) {
+    container.style.backgroundImage = 'none';
+    container.innerHTML = `<div class="video-card"><span>ANDROID</span><strong>${data.title}</strong></div>`;
+}
+
+// Screenshot preview: stepped cuts every few seconds. Falls back to the title card if an image fails.
+function showSlides(container, data) {
+    let i = 0;
+    container.style.backgroundImage = 'none';
+    container.innerHTML = `<img class="slide-img" src="${data.images[0]}" alt="${data.title} screenshot">
+        <div class="slide-dots">${data.images.map((_, n) => `<span${n === 0 ? ' class="on"' : ''}></span>`).join('')}</div>`;
+    const img = container.querySelector('.slide-img');
+    const dots = container.querySelectorAll('.slide-dots span');
+    img.addEventListener('error', () => { clearInterval(slideTimer); showCard(container, data); });
+    if (reduceMotion || data.images.length < 2) return;
+    slideTimer = setInterval(() => {
+        i = (i + 1) % data.images.length;
+        img.src = data.images[i];
+        restart(img, 'cut');
+        dots.forEach((d, n) => d.classList.toggle('on', n === i));
+    }, 2800);
+}
+
 function updateBriefing(key, immediate) {
     const data = projectData[key];
     if (!data || key === currentProject) return;
@@ -217,14 +304,24 @@ function updateBriefing(key, immediate) {
 
         const link = $('proj-link');
         link.hidden = !data.url;
-        if (data.url) link.href = data.url;
+        if (data.url) {
+            link.href = data.url;
+            link.textContent = data.store ? 'VIEW ON ' + data.store : 'VIEW GAME';
+        }
 
-        container.style.backgroundImage = `url("${thumb(data)}"), url("./assets/loading-glitch.gif")`;
-        container.innerHTML = `
-            <iframe title="${data.title} trailer"
-                src="${data.video}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0"
-                allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
-            <div class="video-overlay"></div>`;
+        clearInterval(slideTimer);
+        if (data.video) {
+            container.style.backgroundImage = `url("${thumb(data)}"), url("./assets/loading-glitch.gif")`;
+            container.innerHTML = `
+                <iframe title="${data.title} trailer"
+                    src="${data.video}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0"
+                    allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
+                <div class="video-overlay"></div>`;
+        } else if (data.images && data.images.length) {
+            showSlides(container, data);
+        } else {
+            showCard(container, data);
+        }
         if (!immediate) restart(document.querySelector('.intel-pane'), 'cut');
     };
 

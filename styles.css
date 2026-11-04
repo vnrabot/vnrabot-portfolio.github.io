@@ -513,7 +513,11 @@ body::before, body::after { content: ""; position: fixed; inset: 0; z-index: -2;
 .p5-container::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 
 /* Scene 1: dark stage. Red frames the edges so the name sits on dark. */
-body.scene-1::before { background: repeating-linear-gradient(115deg, #070707 0 36px, #111 36px 72px); }
+body.scene-1::before {
+    inset: -80px;
+    background: repeating-linear-gradient(115deg, #070707 0 36px, #111 36px 72px);
+    animation: stripe-drift 3s linear infinite;
+}
 body.scene-1::after {
     inset: auto auto 0 0;
     width: 24%;
@@ -521,10 +525,63 @@ body.scene-1::after {
     background: var(--halftone), var(--p5-red);
     clip-path: polygon(0 30%, 100% 0, 72% 100%, 0 100%);
 }
-body.scene-1 .red-slash { width: 36%; background: var(--halftone), var(--p5-red); --slash-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); }
+body.scene-1 .red-slash {
+    right: -80px;
+    width: calc(36% + 80px);
+    background: var(--halftone), var(--p5-red);
+    animation: slash-drift 5s ease-in-out infinite;
+    --slash-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%); }
 body.scene-1.bg-pulse .red-slash { --slash-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
 body.scene-1 .p5-container::before { background: radial-gradient(ellipse 50% 42% at 50% 42%, rgba(255, 255, 255, 0.11), transparent 72%); }
 
 @media (max-width: 768px) {
-    body.scene-1 .red-slash { width: 46%; }
+    body.scene-1 .red-slash { width: calc(46% + 80px); }
 }
+
+/* Scene 1 motion: the slash sways and the stripes scroll one full period (seamless loop). */
+@keyframes slash-drift {
+    0%, 100% { transform: translateX(0) scale(1); }
+    50% { transform: translateX(-50px) scale(1.04); }
+}
+
+@keyframes stripe-drift {
+    from { transform: translate(0, 0); }
+    to { transform: translate(65.2px, 30.5px); }
+}
+
+/* ---------- Projects without a trailer ---------- */
+.video-card {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    padding: 1rem;
+    text-align: center;
+    color: var(--p5-white);
+    background: repeating-linear-gradient(115deg, #070707 0 20px, #111 20px 40px);
+}
+
+.video-card span { padding: 2px 16px; letter-spacing: 0.2em; background: var(--p5-red); transform: skewX(-10deg); }
+.video-card strong { font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 400; text-shadow: 4px 4px 0 var(--p5-red); }
+.mission-thumb-empty { display: grid; place-items: center; font-size: 1rem; color: var(--p5-white); background: var(--p5-red); }
+
+/* ---------- Projects: fixed layout so the list never moves ---------- */
+.projects-view { height: min(540px, calc(100dvh - 240px)); }
+.projects-view .mission-list { overflow-y: auto; align-self: flex-start; max-height: 100%; padding: 0 18px 0 4px; }
+.projects-view .intel-pane { overflow-y: auto; padding-right: 8px; }
+
+@media (max-width: 768px) {
+    .projects-view { height: calc(100dvh - 190px); max-height: 560px; }
+    .projects-view .mission-list { flex: none; max-height: 150px; align-self: stretch; padding: 0 10px 0 2px; }
+    .projects-view .intel-pane { flex: 1; min-height: 0; }
+}
+
+/* ---------- Screenshot preview ---------- */
+.slide-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide-img.cut { animation: pane-cut 0.22s steps(4); }
+.slide-dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.slide-dots span { width: 14px; height: 6px; background: rgba(255, 255, 255, 0.55); transform: skewX(-20deg); }
+.slide-dots span.on { background: var(--p5-red); }
