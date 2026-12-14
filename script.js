@@ -274,6 +274,7 @@ const views = {
                 <div class="stack-icons" id="tech-stack"></div>
                 <ul class="highlights" id="proj-highlights"></ul>
                 <a class="project-link" id="proj-link" target="_blank" rel="noopener noreferrer" hidden>VIEW GAME</a>
+                <div class="scroll-cue" aria-hidden="true"><span>&#9660; MORE</span></div>
             </div>
         </div>`,
 
@@ -337,7 +338,7 @@ function buildIn() {
         { translate: '0 0', rotate: '0deg', scale: '1' }
     ], { duration: 220, easing: 'ease-out' });
     J.slamLetters(letters, 90, 22);
-    content.querySelectorAll('.mission-list li:not(.mission-marker), .skill-group, .fact-rows li, .intel-pane > :not(.pv-wrap)')
+    content.querySelectorAll('.mission-list li:not(.mission-marker), .skill-group, .fact-rows li, .intel-pane > :not(.pv-wrap):not(.scroll-cue)')
         .forEach((el, i) => el.animate([{ translate: '-50px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
             { duration: 160, delay: 160 + Math.min(i, 12) * 35, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
     J.kick(0.5, document.querySelector('.p5-container'));
@@ -430,6 +431,9 @@ function updateBriefing(key, immediate) {
         $('tech-stack').innerHTML = (data.platform ? `<span class="platform-tag">${data.platform}</span>` : '') + `<span class="role-tag">${data.role}</span>` + tags(data.stack);
         $('proj-highlights').innerHTML = (data.highlights || []).map(h => `<li>${h}</li>`).join('');
         if (!immediate && !isReduced()) stampDetails();
+        const pane = document.querySelector('.projects-view .intel-pane');
+        if (pane) pane.scrollTop = 0;
+        requestAnimationFrame(updateScrollCue);
 
         const link = $('proj-link');
         link.hidden = !data.url;
@@ -461,6 +465,19 @@ function updateBriefing(key, immediate) {
     J.kick(0.18, document.querySelector('.p5-container'));
     briefingTimer = setTimeout(render, 120);
 }
+
+// Scroll cue: "MORE" at the bottom while the details pane has content below the fold,
+// a top shadow once scrolled. Classes are toggled from JS so it works in every browser.
+function updateScrollCue() {
+    const pane = document.querySelector('.projects-view .intel-pane');
+    if (!pane) return;
+    pane.classList.toggle('can-scroll-down', pane.scrollHeight - pane.clientHeight - pane.scrollTop > 4);
+    pane.classList.toggle('scrolled-down', pane.scrollTop > 4);
+}
+// scroll and load don't bubble, so listen in the capture phase.
+content.addEventListener('scroll', (e) => { if (e.target.classList && e.target.classList.contains('intel-pane')) updateScrollCue(); }, true);
+content.addEventListener('load', updateScrollCue, true);
+window.addEventListener('resize', updateScrollCue);
 
 const SLAB = ['polygon(-20% 0, -20% 0, -40% 100%, -40% 100%)', 'polygon(-20% 0, 120% 0, 100% 100%, -40% 100%)', 'polygon(120% 0, 120% 0, 100% 100%, 100% 100%)'];
 function slabWipe() {
