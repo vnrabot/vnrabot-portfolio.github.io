@@ -2119,3 +2119,13 @@ body.intro .hud {
     outline: 2px solid var(--p5-red);
     outline-offset: 2px;
 }
+
+/* Text popups: the content area takes focus so the keyboard can scroll it. */
+#popup-content:focus {
+    outline: none;
+}
+
+#popup-content:focus-visible {
+    outline: 3px solid var(--p5-red);
+    outline-offset: 4px;
+}

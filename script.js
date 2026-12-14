@@ -322,12 +322,18 @@ function showPopup(type, trigger) {
         content.innerHTML = views[type]();
         popupWindow().classList.toggle('card-mode', type === 'contact');
         overlay.style.display = 'flex';
+        // Initial focus follows what each popup is for, so the arrow keys work straight away:
+        // projects -> the selected project, contact -> BOOK A CALL (the main action),
+        // about/skills -> the content area itself, so arrows / Page Up/Down / Space scroll it.
+        content.toggleAttribute('tabindex', type === 'about' || type === 'skills');
+        if (content.hasAttribute('tabindex')) content.tabIndex = 0;
         if (type === 'projects') {
-            // Focus starts on the selected project so the arrow keys work straight away.
             updateBriefing('gow', true);
             document.querySelector('.active-mission .mission-btn').focus({ preventScroll: true });
+        } else if (type === 'contact') {
+            content.querySelector('.card-cta, .card-row').focus({ preventScroll: true });
         } else {
-            $('close-btn').focus();
+            content.focus({ preventScroll: true });
         }
         buildIn();
     }, isReduced() ? 0 : 200);
@@ -738,6 +744,25 @@ content.addEventListener('click', (e) => {
     const b = e.target.closest('.mission-btn');
     if (b) updateBriefing(b.dataset.project);
 });
+// Up/Down inside a popup: Mission Log steps through projects, the calling card moves between
+// its actions, and the text popups scroll (natively when the content has focus, otherwise here).
+function stepPopup(e, dir) {
+    if (stepMission(dir) || stepCard(dir)) { e.preventDefault(); return; }
+    if (document.activeElement !== content) {
+        e.preventDefault();
+        content.scrollBy({ top: dir * 60, behavior: isReduced() ? 'auto' : 'smooth' });
+    }
+}
+
+function stepCard(dir) {
+    const actions = [...content.querySelectorAll('.card-cta, .card-row')];
+    if (!actions.length) return false;
+    const i = actions.indexOf(document.activeElement);
+    const next = i < 0 ? actions[dir > 0 ? 0 : actions.length - 1] : actions[(i + dir + actions.length) % actions.length];
+    next.focus();
+    return true;
+}
+
 // Up/Down steps through the projects from the selected one, wherever focus is in Mission Log.
 function stepMission(dir) {
     const list = [...document.querySelectorAll('.mission-btn')];
@@ -753,10 +778,10 @@ function stepMission(dir) {
 document.addEventListener('keydown', (e) => {
     if (overlay.style.display === 'flex') {
         if (e.key === 'Escape') hidePopup();
-        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && stepMission(e.key === 'ArrowDown' ? 1 : -1)) e.preventDefault();
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') stepPopup(e, e.key === 'ArrowDown' ? 1 : -1);
         // Keep keyboard focus inside the dialog while it is open.
         if (e.key === 'Tab') {
-            const items = overlay.querySelectorAll('a[href], button:not([hidden])');
+            const items = overlay.querySelectorAll('[tabindex="0"], a[href], button:not([hidden])');
             const first = items[0], last = items[items.length - 1];
             if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
             else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
