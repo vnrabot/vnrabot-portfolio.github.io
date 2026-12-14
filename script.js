@@ -157,14 +157,24 @@ const J = window.Juice || {
 };
 const sweep = () => J.sweep();
 
-/* ---------- Audio (opt-in) ----------
-   Web Audio with decoded buffers: zero-latency, overlapping, slight random pitch per play.
-   The context is created/resumed only from a user gesture (browser autoplay policy).
-   Until the local files exist in assets/, it falls back to the original <audio> elements. */
+/* ---------- Sound effects (opt-in, no music) ----------
+   Two families, three variations each (Mixkit, free licence, no attribution needed).
+   Each play picks a random variation (never the same one twice in a row) plus ±5% pitch,
+   so repeated clicks don't sound mechanical. Clips are capped at SFX_MAX with a short fade.
+   Local copies in assets/sfx/ play through Web Audio (no lag, can overlap); until they exist,
+   the Mixkit previews stream as a fallback. Audio only starts from a user gesture (autoplay policy). */
+const MIXKIT = (id) => `https://assets.mixkit.co/active_storage/sfx/${id}/${id}-preview.mp3`;
+const SFX = {
+    move: [['assets/sfx/move-1.mp3', 237], ['assets/sfx/move-2.mp3', 1117], ['assets/sfx/move-3.mp3', 3124]],
+    confirm: [['assets/sfx/confirm-1.mp3', 2568], ['assets/sfx/confirm-2.mp3', 2567], ['assets/sfx/confirm-3.mp3', 2573]]
+};
+const SFX_MAX = 0.4;
+const SFX_VOL = 0.4;
 let soundOn = false;
 let actx = null;
-const sfxBuf = {};
-const SFX_SRC = { 'hover-sfx': 'assets/sfx-move.mp3', 'click-sfx': 'assets/sfx-confirm.mp3' };
+const sfxBuf = { move: [], confirm: [] };
+const sfxEl = { move: [], confirm: [] };
+const lastPick = {};
 
 function initAudio() {
     if (actx) {
@@ -174,49 +184,68 @@ function initAudio() {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     actx = new AC();
-    Object.entries(SFX_SRC).forEach(([id, url]) => {
+    Object.entries(SFX).forEach(([family, list]) => list.forEach(([url], i) => {
         fetch(url)
             .then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
             .then(data => actx.decodeAudioData(data))
-            .then(buf => { sfxBuf[id] = buf; })
+            .then(buf => { sfxBuf[family][i] = buf; })
             .catch(() => { });
-    });
+    }));
 }
 
-// rate < 1 plays lower (used for the "cancel" sound on close).
-function playSfx(id, rate = 1) {
-    if (!soundOn) return;
-    const buf = sfxBuf[id];
+function pickVariation(family) {
+    const n = SFX[family].length;
+    let i = Math.floor(Math.random() * n);
+    if (n > 1 && i === lastPick[family]) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+    lastPick[family] = i;
+    return i;
+}
+
+// family: 'move' (hover, arrows, list steps) or 'confirm' (open, press, links). rate < 1 plays lower (close/back).
+function playSfx(family, rate = 1) {
+    if (!soundOn || !SFX[family]) return;
+    const i = pickVariation(family);
+    const pitch = rate * (0.95 + Math.random() * 0.1);
+    const buf = sfxBuf[family][i];
     if (actx && buf) {
         if (actx.state === 'suspended') actx.resume();
         const src = actx.createBufferSource();
         const gain = actx.createGain();
+        const t = actx.currentTime;
         src.buffer = buf;
-        src.playbackRate.value = rate * (0.95 + Math.random() * 0.1);
-        gain.gain.value = 0.4;
+        src.playbackRate.value = pitch;
+        gain.gain.setValueAtTime(SFX_VOL, t);
+        gain.gain.setValueAtTime(SFX_VOL, t + SFX_MAX - 0.06);
+        gain.gain.linearRampToValueAtTime(0, t + SFX_MAX);
         src.connect(gain).connect(actx.destination);
-        src.start();
+        src.start(t, 0, SFX_MAX);
         return;
     }
-    const sfx = $(id);
-    if (!sfx) return;
-    sfx.volume = 0.4;
-    sfx.currentTime = 0;
-    sfx.play().catch(() => { });
+    // Fallback: stream the Mixkit preview.
+    let a = sfxEl[family][i];
+    if (!a) a = sfxEl[family][i] = new Audio(MIXKIT(SFX[family][i][1]));
+    a.volume = SFX_VOL;
+    a.preservesPitch = false;
+    a.playbackRate = pitch;
+    a.currentTime = 0;
+    a.play().catch(() => { });
+    clearTimeout(a._stop);
+    a._stop = setTimeout(() => a.pause(), SFX_MAX * 1000);
 }
 
 function setSound(on) {
     soundOn = on;
-    const bgm = $('bgm');
     const btn = $('sound-toggle');
     btn.textContent = on ? 'SOUND: ON' : 'SOUND: OFF';
     btn.setAttribute('aria-pressed', String(on));
-    if (bgm) {
-        bgm.volume = 0.03;
-        if (on) bgm.play().catch(() => { });
-        else bgm.pause();
-    }
     try { localStorage.setItem('sound', on ? '1' : '0'); } catch (e) { }
+}
+
+/* ---------- Haptics ----------
+   A short buzz on presses (Chromium on Android; other browsers ignore it). Off in REDUCED motion. */
+function buzz(ms) {
+    if (isReduced() || !navigator.vibrate || !matchMedia('(pointer: coarse)').matches) return;
+    try { navigator.vibrate(ms); } catch (e) { }
 }
 
 /* ---------- Popup ---------- */
@@ -379,6 +408,7 @@ function throwCard(card, letters) {
         if (!card.isConnected) return;
         const r = card.getBoundingClientRect();
         J.kick(0.6, document.querySelector('.p5-container'));
+        buzz(20);
         J.burst(r.right - r.width * 0.15, r.top + 20, 1.4);
     }, 340);
 }
@@ -386,7 +416,7 @@ function throwCard(card, letters) {
 function hidePopup() {
     if (closing || overlay.style.display !== 'flex') return;
     closing = true;
-    playSfx('hover-sfx', 0.75);
+    playSfx('move', 0.75);
     if (isReduced()) {
         popupWindow().animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
     } else {
@@ -528,6 +558,7 @@ function pickMission(btn, immediate) {
     const li = btn.parentElement;
     if (!marker) return;
     const to = `translate(0, ${Math.round(li.offsetTop + li.offsetHeight / 2 - 12)}px)`;
+    if (!immediate) { playSfx('move'); buzz(6); }
     if (!immediate && !isReduced() && marker.dataset.t) {
         marker.animate([{ transform: marker.dataset.t }, { transform: to }], { duration: 90, easing: 'steps(3, end)' });
         btn.animate([{ translate: '10px 0', scale: '1.06' }, { translate: '-2px 0', scale: '1', offset: 0.6 }, { translate: '0 0', scale: '1' }],
@@ -576,12 +607,12 @@ function select(i, focus) {
 }
 
 menuBtns.forEach((btn, i) => {
-    btn.addEventListener('mouseenter', () => { if (sel !== i) playSfx('hover-sfx'); select(i); bodyPulse(true); });
+    btn.addEventListener('mouseenter', () => { if (sel !== i) playSfx('move'); select(i); bodyPulse(true); });
     btn.addEventListener('focus', () => { select(i); bodyPulse(btn.matches(':focus-visible')); });
     btn.addEventListener('blur', () => bodyPulse(false));
     btn.addEventListener('click', (e) => {
         if (opening || overlay.style.display === 'flex') return;
-        playSfx('click-sfx');
+        playSfx('confirm');
         bodyPulse(false);
         opening = true;
         setTimeout(() => showPopup(btn.dataset.popup, btn), confirmBeat(btn, e));
@@ -599,6 +630,7 @@ function confirmBeat(btn, e) {
     btn.classList.add('flash');
     setTimeout(() => btn.classList.remove('flash'), 70);
     J.kick(0.35, document.querySelector('.p5-container'));
+    buzz(12);
     return 70;
 }
 
@@ -791,7 +823,7 @@ document.addEventListener('keydown', (e) => {
     // Menu: Up/Down moves the selection, Enter opens it.
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
         e.preventDefault();
-        playSfx('hover-sfx');
+        playSfx('move');
         select(sel + (e.key === 'ArrowDown' ? 1 : -1), true);
     } else if (e.key === 'Enter' && !document.activeElement.closest('.menu')) {
         menuBtns[sel].click();
@@ -800,18 +832,74 @@ document.addEventListener('keydown', (e) => {
 
 try { if (localStorage.getItem('sound') === '1') setSound(true); } catch (e) { }
 
-// Browsers block autoplay, so audio starts on the first interaction (music resumes, Web Audio unlocks).
+// Browsers block autoplay, so Web Audio unlocks on the first interaction.
 function firstGesture() {
     document.removeEventListener('pointerdown', firstGesture);
     document.removeEventListener('keydown', firstGesture);
-    if (!soundOn) return;
-    initAudio();
-    const bgm = $('bgm');
-    if (bgm && bgm.paused) bgm.play().catch(() => { });
+    if (soundOn) initAudio();
 }
 document.addEventListener('pointerdown', firstGesture);
 document.addEventListener('keydown', firstGesture);
 
+
+/* ---------- Press feedback for the smaller buttons and links ----------
+   Same language as the menu buttons: squash, small burst, confirm sound, short buzz.
+   Links that leave the page (new tab, email, download) hold ~120ms on an inverted impact frame
+   first. The new tab is still allowed: browsers accept a popup within ~1s of the click. */
+const PRESS = '.book-chip, .sound-toggle, .trailer-btn, .close-btn, .project-link, .pn-book, .card-cta, .card-row';
+const EXIT = 'a[target="_blank"], a[href^="mailto:"], a[download]';
+
+function pressBeat(el, e) {
+    const r = el.getBoundingClientRect();
+    const fromKeyboard = !e || e.detail === 0;
+    J.burst(fromKeyboard ? r.left + r.width / 2 : e.clientX, fromKeyboard ? r.top + r.height / 2 : e.clientY, 0.6);
+    el.animate([{ scale: '0.88' }, { scale: '1' }], { duration: 110, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
+}
+
+document.addEventListener('click', (e) => {
+    const el = e.target.closest(`${PRESS}, ${EXIT}`);
+    if (!el || el.dataset.go) return;
+    if (!el.classList.contains('close-btn')) playSfx('confirm');   // Close plays its own "back" sound
+    buzz(10);
+    if (isReduced()) return;
+    pressBeat(el, e);
+    if (!el.matches(EXIT)) return;
+    e.preventDefault();
+    el.classList.add('exit-flash');
+    setTimeout(() => {
+        el.classList.remove('exit-flash');
+        el.dataset.go = '1';
+        el.click();
+        delete el.dataset.go;
+    }, 120);
+}, true);
+
+/* ---------- Mouse parallax ----------
+   Two background depths drift a few px against the pointer (far layer less than near), eased in
+   one requestAnimationFrame loop that only runs while settling. Mouse/trackpad only; off in REDUCED
+   motion and while a popup is open. Foreground text and the side panel stay still for readability. */
+const finePointer = matchMedia('(pointer: fine)');
+let pTargetX = 0, pTargetY = 0, pX = 0, pY = 0, pFrame = 0;
+function parallaxTick() {
+    pX += (pTargetX - pX) * 0.08;
+    pY += (pTargetY - pY) * 0.08;
+    const root = document.documentElement.style;
+    root.setProperty('--px', pX.toFixed(3));
+    root.setProperty('--py', pY.toFixed(3));
+    const settling = Math.abs(pTargetX - pX) > 0.002 || Math.abs(pTargetY - pY) > 0.002;
+    pFrame = settling ? requestAnimationFrame(parallaxTick) : 0;
+}
+function parallaxTo(x, y) {
+    pTargetX = x;
+    pTargetY = y;
+    if (!pFrame) pFrame = requestAnimationFrame(parallaxTick);
+}
+window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !finePointer.matches) return;
+    if (isReduced() || overlay.style.display === 'flex') return parallaxTo(0, 0);
+    parallaxTo(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
+}, { passive: true });
+document.addEventListener('motionchange', () => { if (isReduced()) parallaxTo(0, 0); });
 
 // Intro: a red slash wipes the screen, then the name and menu slam in.
 function playIntro() {

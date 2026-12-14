@@ -2129,3 +2129,18 @@ body.intro .hud {
     outline: 3px solid var(--p5-red);
     outline-offset: 4px;
 }
+
+/* Exit beat: a one-frame inverted flash before a link opens. */
+.exit-flash {
+    filter: invert(1);
+}
+
+/* Mouse parallax (values set by script.js): far stripes move less than the near red slabs. */
+body.scene-1::before {
+    translate: calc(var(--px, 0) * -6px) calc(var(--py, 0) * -4px);
+}
+
+body.scene-1::after,
+body.scene-1 .red-slash {
+    translate: calc(var(--px, 0) * -16px) calc(var(--py, 0) * -10px);
+}
