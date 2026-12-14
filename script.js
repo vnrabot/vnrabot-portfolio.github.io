@@ -727,18 +727,20 @@ syncMotionToggle();
 $('close-btn').addEventListener('click', hidePopup);
 overlay.addEventListener('click', (e) => { if (e.target === overlay) hidePopup(); });
 
-// Project list: hover, focus, and tap/click all work (touch has no hover).
-content.addEventListener('mouseover', (e) => {
-    const b = e.target.closest('.mission-btn');
-    if (b) updateBriefing(b.dataset.project);
-});
-content.addEventListener('focusin', (e) => {
-    const b = e.target.closest('.mission-btn');
-    if (b) updateBriefing(b.dataset.project);
-});
+// Project list (list/details pattern): the details change only on a deliberate pick:
+// click, tap, Enter/Space (native button click), or the arrow keys. Hover just highlights the row.
 content.addEventListener('click', (e) => {
     const b = e.target.closest('.mission-btn');
-    if (b) updateBriefing(b.dataset.project, true);
+    if (b) updateBriefing(b.dataset.project);
+});
+content.addEventListener('keydown', (e) => {
+    const b = e.target.closest('.mission-btn');
+    if (!b || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault();
+    const list = [...document.querySelectorAll('.mission-btn')];
+    const next = list[(list.indexOf(b) + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length];
+    next.focus();
+    updateBriefing(next.dataset.project);
 });
 
 document.addEventListener('keydown', (e) => {

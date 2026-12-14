@@ -2113,3 +2113,9 @@ body.intro .hud {
 .projects-view .mission-list.scrolled-down {
     box-shadow: inset 0 12px 10px -10px rgba(0, 0, 0, 0.35);
 }
+
+/* Mission Log: hover only highlights a row; clicking it swaps the details. */
+.mission-list li:not(.active-mission) .mission-btn:hover {
+    outline: 2px solid var(--p5-red);
+    outline-offset: 2px;
+}
