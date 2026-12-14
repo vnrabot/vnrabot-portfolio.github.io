@@ -258,7 +258,7 @@ const views = {
         <div class="mission-container">
             <div class="intel-pane">
                 <h3 class="intel-title">VINCENT GABRIEL V. RABOT</h3>
-                <p class="intel-desc">Game Developer operating at the intersection of high-fidelity gameplay and clean architecture. With 3 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding, including AI-run worktrees for investigation and code review, to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
+                <p class="intel-desc">Game Developer operating at the intersection of high-fidelity gameplay and clean architecture. With nearly 4 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding, including AI-run worktrees for investigation and code review, to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
                 ${factRows(ABOUT_FACTS)}
             </div>
         </div>`,
@@ -641,7 +641,7 @@ const panels = {
         <span class="pn-label">PHANTOM PROFILE</span>
         <strong class="pn-big">VINCENT GABRIEL V. RABOT</strong>
         <div class="pn-rows">${ABOUT_FACTS.map((t, i) => `<span${i === 0 ? ' class="on"' : ''}>${t}</span>`).join('')}</div>
-        <span class="pn-stamp">3 YRS PRO</span>`,
+        <span class="pn-stamp">NEARLY 4 YRS PRO</span>`,
     projects: () => {
         const p = projectData.gow;
         return `
