@@ -322,8 +322,13 @@ function showPopup(type, trigger) {
         content.innerHTML = views[type]();
         popupWindow().classList.toggle('card-mode', type === 'contact');
         overlay.style.display = 'flex';
-        $('close-btn').focus();
-        if (type === 'projects') updateBriefing('gow', true);
+        if (type === 'projects') {
+            // Focus starts on the selected project so the arrow keys work straight away.
+            updateBriefing('gow', true);
+            document.querySelector('.active-mission .mission-btn').focus({ preventScroll: true });
+        } else {
+            $('close-btn').focus();
+        }
         buildIn();
     }, isReduced() ? 0 : 200);
 }
@@ -733,19 +738,22 @@ content.addEventListener('click', (e) => {
     const b = e.target.closest('.mission-btn');
     if (b) updateBriefing(b.dataset.project);
 });
-content.addEventListener('keydown', (e) => {
-    const b = e.target.closest('.mission-btn');
-    if (!b || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
-    e.preventDefault();
+// Up/Down steps through the projects from the selected one, wherever focus is in Mission Log.
+function stepMission(dir) {
     const list = [...document.querySelectorAll('.mission-btn')];
-    const next = list[(list.indexOf(b) + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length];
-    next.focus();
+    if (!list.length) return false;
+    const cur = list.findIndex(b => b.parentElement.classList.contains('active-mission'));
+    const next = list[(Math.max(cur, 0) + dir + list.length) % list.length];
+    next.focus({ preventScroll: true });
+    next.scrollIntoView({ block: 'nearest' });
     updateBriefing(next.dataset.project);
-});
+    return true;
+}
 
 document.addEventListener('keydown', (e) => {
     if (overlay.style.display === 'flex') {
         if (e.key === 'Escape') hidePopup();
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && stepMission(e.key === 'ArrowDown' ? 1 : -1)) e.preventDefault();
         // Keep keyboard focus inside the dialog while it is open.
         if (e.key === 'Tab') {
             const items = overlay.querySelectorAll('a[href], button:not([hidden])');
