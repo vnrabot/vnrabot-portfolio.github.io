@@ -319,12 +319,11 @@ function updateBriefing(key, immediate) {
         clearInterval(slideTimer);
         container.classList.remove('slides');
         if (data.video) {
+            // Thumbnail shows instantly; the heavy iframe loads only after a short dwell or on click.
             container.style.backgroundImage = `url("${thumb(data)}"), url("./assets/loading-glitch.gif")`;
-            container.innerHTML = `
-                <iframe title="${data.title} trailer"
-                    src="${data.video}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0"
-                    allow="autoplay; encrypted-media" allowfullscreen loading="lazy"></iframe>
-                <div class="video-overlay"></div>`;
+            container.innerHTML = `<button type="button" class="trailer-btn">&#9654; PLAY TRAILER</button>`;
+            container.querySelector('.trailer-btn').addEventListener('click', () => loadTrailer(container, key));
+            briefingTimer = setTimeout(() => loadTrailer(container, key), 500);
         } else if (data.images && data.images.length) {
             showSlides(container, data);
         } else {
@@ -334,8 +333,18 @@ function updateBriefing(key, immediate) {
     };
 
     clearTimeout(briefingTimer);
-    if (immediate) render();
-    else briefingTimer = setTimeout(render, 150);
+    render();
+}
+
+function loadTrailer(container, key) {
+    clearTimeout(briefingTimer);
+    const data = projectData[key];
+    if (!container.isConnected || currentProject !== key || container.querySelector('iframe')) return;
+    container.innerHTML = `
+        <iframe title="${data.title} trailer"
+            src="${data.video}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0"
+            allow="autoplay; encrypted-media" allowfullscreen></iframe>
+        <div class="video-overlay"></div>`;
 }
 
 /* ---------- Wiring ---------- */
@@ -347,9 +356,17 @@ let sel = 0;
 
 // One item is always selected, like the game menu; the star cursor follows it.
 function select(i, focus) {
-    sel = (i + menuBtns.length) % menuBtns.length;
+    const next = (i + menuBtns.length) % menuBtns.length;
+    const changed = next !== sel;
+    sel = next;
     menuBtns.forEach((b, n) => b.classList.toggle('selected', n === sel));
     const b = menuBtns[sel];
+    // Instant swap plus a short overshoot punch (ends on the .selected transform).
+    if (changed && !reduceMotion && b.animate) {
+        const t = 'skewX(-20deg) translateX(-10px) ';
+        b.animate([{ transform: t + 'scale(1.25)' }, { transform: t + 'scale(1.05)', offset: 0.6 }, { transform: t + 'scale(1.1)' }],
+            { duration: 150, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
+    }
     marker.style.transform = `translate(${Math.max(0, b.offsetLeft - 56)}px, ${b.offsetTop + b.offsetHeight / 2 - 24}px)`;
     if (focus) b.focus({ preventScroll: true });
 }
@@ -357,7 +374,6 @@ function select(i, focus) {
 menuBtns.forEach((btn, i) => {
     btn.addEventListener('mouseenter', () => { if (sel !== i) playSfx('hover-sfx'); select(i); bodyPulse(true); });
     btn.addEventListener('focus', () => { select(i); bodyPulse(btn.matches(':focus-visible')); });
-    btn.addEventListener('mouseleave', () => bodyPulse(false));
     btn.addEventListener('blur', () => bodyPulse(false));
     btn.addEventListener('click', () => {
         playSfx('click-sfx');
@@ -365,6 +381,9 @@ menuBtns.forEach((btn, i) => {
         showPopup(btn.dataset.popup, btn);
     });
 });
+
+// Pulse ends when the pointer leaves the whole menu, not each button (no flicker across the gaps).
+document.querySelector('.menu').addEventListener('mouseleave', () => bodyPulse(false));
 
 $('sound-toggle').addEventListener('click', () => setSound(!soundOn));
 $('close-btn').addEventListener('click', hidePopup);
