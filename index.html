@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com https://play-lh.googleusercontent.com; media-src 'self' https://assets.mixkit.co; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vincent Rabot | Game Developer</title>
     <meta name="description" content="Vincent Rabot, game developer (Unity, C#, C++). Shipped titles include God of War: Sons of Sparta, Five Nights at Freddy's: Into the Pit, and WrestleQuest.">
@@ -24,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&family=Arsenal:wght@400;700&family=Racing+Sans+One&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
     <noscript><style>body.pre .name-card, body.pre .menu { visibility: visible; }</style></noscript>
     <script type="application/ld+json">
     {"@context":"https://schema.org","@type":"Person","name":"Vincent Rabot","jobTitle":"Game Developer","url":"https://vnrabot.github.io/vnrabot-portfolio.github.io/","sameAs":["https://www.linkedin.com/in/vgvrabs/","https://github.com/vnrabot"],"knowsAbout":["Unity","C#","C++","Unreal Engine","Gameplay programming"]}
@@ -64,7 +65,7 @@
                 <button class="p5-btn" data-bg="pulse" data-popup="projects">PROJECTS</button>
                 <button class="p5-btn" data-bg="pulse" data-popup="skills">SKILLS</button>
                 <button class="p5-btn" data-bg="pulse" data-popup="contact">CONTACT</button>
-                <div class="menu-marker" id="menu-marker" aria-hidden="true">★</div>
+                <div class="menu-marker" id="menu-marker" aria-hidden="true"><span>★</span></div>
             </nav>
 
             <noscript>
@@ -85,10 +86,13 @@
         </div>
     </div>
 
+    <div class="sweep sweep-b" id="sweep-b"></div>
     <div class="sweep" id="sweep"></div>
+    <div class="sweep sweep-w" id="sweep-w"></div>
     <div class="sweep top" id="intro-sweep"></div>
 
-    <script src="script.js?v=2"></script>
+    <script src="juice.js?v=3"></script>
+    <script src="script.js?v=3"></script>
 </body>
 
 </html>

@@ -90,6 +90,8 @@ body.bg-pulse .glitch-text {
 }
 
 .p5-btn {
+    position: relative;
+    isolation: isolate;
     display: block;
     width: fit-content;
     margin: 10px;
@@ -104,15 +106,32 @@ body.bg-pulse .glitch-text {
     transform: skewX(-20deg) rotate(-2deg);
 }
 
+/* Selected: black plate with a jagged red shape behind it (shape re-randomized per selection via --cp). */
+.p5-btn::before {
+    content: "";
+    position: absolute;
+    inset: 6px -18px -10px 14px;
+    z-index: -1;
+    background: var(--p5-red);
+    clip-path: var(--cp, none);
+    opacity: 0;
+}
+
 .p5-btn.selected,
 .p5-btn:focus-visible {
-    background: var(--p5-red);
+    background: var(--p5-black);
     color: var(--p5-white);
-    outline: 3px solid var(--p5-white);
-    outline-offset: 3px;
     transform: skewX(-20deg) scale(1.1) translateX(-10px);
-    box-shadow: 15px 15px 0 var(--p5-black);
 }
+
+.p5-btn.selected::before,
+.p5-btn:focus-visible::before { opacity: 1; }
+
+.p5-btn:focus-visible { outline: 3px solid var(--p5-white); outline-offset: 3px; }
+
+/* Impact frame on confirm (~70ms hit-stop). */
+.p5-btn.flash,
+.p5-btn.flash::before { background: var(--p5-white); color: var(--p5-black); }
 
 .noscript {
     color: var(--p5-white);
@@ -162,7 +181,6 @@ body.bg-pulse .glitch-text {
     width: 80%;
     max-width: 900px;
     padding: 40px;
-    animation: p5-pop 0.2s steps(3) 0.12s both;
 }
 
 /* Layers: white paper (upright, readable) over a tilted red slab with a black offset. */
@@ -527,6 +545,11 @@ body.intro .p5-btn {
     opacity: 1;
 }
 
+.menu-marker span {
+    display: inline-block;
+    animation: marker-spin 2.4s steps(12) infinite;
+}
+
 /* ---------- Wipe transitions ---------- */
 .sweep {
     position: fixed;
@@ -602,13 +625,9 @@ body.intro .p5-btn {
     }
 }
 
-@keyframes p5-pop {
-    from {
-        transform: translateX(-60px) scale(0.94);
-    }
-
+@keyframes marker-spin {
     to {
-        transform: none;
+        transform: rotate(360deg);
     }
 }
 
@@ -977,4 +996,195 @@ body.scene-1 .p5-container::before {
 
 .skill-group:last-child:nth-child(odd) {
     grid-column: 1 / -1;
+}
+/* ---------- Juice: layered wipe slabs (black under red under white) ---------- */
+.sweep-b,
+.sweep-w {
+    inset: -40px;
+}
+
+.sweep-b {
+    background: var(--p5-black);
+    transform: rotate(-4deg);
+}
+
+.sweep-w {
+    background: var(--p5-white);
+    transform: rotate(3deg);
+}
+
+/* ---------- Juice: starbursts and speed lines ---------- */
+.fx-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.fx-burst {
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    pointer-events: none;
+}
+
+.fx-line {
+    position: absolute;
+    width: 44px;
+    height: 5px;
+    margin-top: -2px;
+    background: var(--p5-white);
+    transform-origin: 0 50%;
+    pointer-events: none;
+}
+
+/* ---------- Juice: ransom-note titles ---------- */
+.p5-title.ransom {
+    margin: -8px 0 0 0;
+    padding-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 0;
+    background: none;
+    transform: rotate(-1deg);
+}
+
+.rl {
+    display: inline-block;
+    margin: 0 2px 2px 0;
+    padding: 0 0.15em;
+    line-height: 1.15;
+}
+
+.rl-word {
+    display: inline-flex;
+    white-space: nowrap;
+}
+
+.rl-space {
+    display: inline-block;
+    width: 0.35em;
+}
+
+/* ---------- Juice: all-out intro (built by juice.js, once per session) ---------- */
+.aoa {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow: hidden;
+    font-family: var(--p5-font);
+    user-select: none;
+}
+
+.aoa-shk {
+    position: absolute;
+    inset: -20px;
+}
+
+.aoa-layer,
+.aoa-red {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.aoa-red {
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+}
+
+.aoa-ht {
+    background: radial-gradient(rgba(0, 0, 0, 0.28) 2px, transparent 2.5px) 0 0 / 12px 12px, var(--p5-red);
+}
+
+.aoa-htw {
+    background: radial-gradient(rgba(0, 0, 0, 0.35) 2px, transparent 2.5px) 0 0 / 12px 12px, var(--p5-white);
+}
+
+.aoa-spd {
+    opacity: 0;
+}
+
+.aoa-hide {
+    display: none;
+}
+
+.aoa-blob {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    background: var(--p5-white);
+    border: 5px solid var(--p5-black);
+}
+
+.aoa-sym {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-size: 30px;
+    line-height: 1;
+    color: var(--p5-red);
+    -webkit-text-stroke: 2px var(--p5-black);
+}
+
+.aoa-slash {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 150%;
+    height: 46px;
+    margin: -23px 0 0 -75%;
+    clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.aoa-name {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: clamp(2.2rem, 7vw, 5rem);
+    transform: translate(-50%, -56%);
+}
+
+.aoa-line {
+    display: flex;
+}
+
+.aoa-line2 {
+    margin-left: 1.2em;
+}
+
+.aoa-tag {
+    position: absolute;
+    left: 9%;
+    top: 12%;
+    padding: 2px 14px;
+    font-size: clamp(0.9rem, 2vw, 1.2rem);
+    letter-spacing: 0.12em;
+    background: var(--p5-black);
+    color: var(--p5-white);
+    transform: rotate(-4deg) skewX(-10deg);
+}
+
+.aoa-stamp {
+    position: absolute;
+    right: 9%;
+    bottom: 12%;
+    padding: 0 0.4em;
+    font-size: clamp(2rem, 6vw, 4rem);
+    background: var(--p5-white);
+    color: var(--p5-black);
+    outline: 6px solid var(--p5-black);
+    box-shadow: 8px 8px 0 var(--p5-red);
+    transform: rotate(-9deg);
+}
+
+.aoa-flash {
+    pointer-events: none;
 }

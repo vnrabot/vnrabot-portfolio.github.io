@@ -22,7 +22,7 @@ const infoData = {
 const projectData = {
     gow: {
         title: "God of War: Sons of Sparta",
-        video: "https://www.youtube.com/embed/eFhOo6NTt70",
+        video: "https://www.youtube-nocookie.com/embed/eFhOo6NTt70",
         desc: "2D Metroidvania prequel developed with Mega Cat Studios. Explores the Agoge training of Kratos and Deimos in Laconia. First Greek-era entry since 2013, bridging the gap before 'Ascension'",
         platform: "PS5",
         role: "Gameplay Engineer",
@@ -37,7 +37,7 @@ const projectData = {
     },
     fnaf: {
         title: "Five Nights at Freddy's: Into the Pit",
-        video: "https://www.youtube.com/embed/2pTYUVB6-zM",
+        video: "https://www.youtube-nocookie.com/embed/2pTYUVB6-zM",
         desc: "Chronological stealth-horror. Solve temporal puzzles across multiple eras while evading a persistent, evolving threat. High-stakes survival mechanics where player choices impact secondary character outcomes.",
         platform: "PC",
         role: "Platform Engineer",
@@ -52,7 +52,7 @@ const projectData = {
     },
     wq: {
         title: "WrestleQuest",
-        video: "https://www.youtube.com/embed/nA2G7ClUyG8",
+        video: "https://www.youtube-nocookie.com/embed/nA2G7ClUyG8",
         desc: "TAG TEAM WITH DESTINY! Pro wrestling and RPG fantasy collide in the ultimate pixel powered adventure. “Macho Man” Randy Savage and tons of other icons offer guidance as you powerbomb your way to glory beyond the ring. This hero’s journey ain’t just an epic quest, it’s WRESTLEQUEST!",
         platform: "PC",
         role: "Game Engineer",
@@ -68,7 +68,7 @@ const projectData = {
     },
     so: {
         title: "Stressed Out",
-        video: "https://www.youtube.com/embed/miwb-MI3W8w",
+        video: "https://www.youtube-nocookie.com/embed/miwb-MI3W8w",
         desc: "Be a college student in the Philippines during the pandemic. Full of stressful and whacky scenarios, enjoy (or rage) as you go through your days as a full-time student stuck at home!",
         platform: "PC",
         role: "Game Engineer",
@@ -143,13 +143,54 @@ function restart(el, cls) {
     void el.offsetWidth;
     el.classList.add(cls);
 }
-const sweep = () => restart($('sweep'), 'run');
+// Juice helpers live in juice.js; fall back to the old single wipe and no-ops if it failed to load.
+const J = window.Juice || {
+    kick() { }, burst() { }, sweep() { restart($('sweep'), 'run'); }, jag() { return ''; },
+    ransom() { return []; }, slamLetters() { }, shouldPlayIntro() { return false; }
+};
+const sweep = () => J.sweep();
 
-/* ---------- Audio (opt-in) ---------- */
+/* ---------- Audio (opt-in) ----------
+   Web Audio with decoded buffers: zero-latency, overlapping, slight random pitch per play.
+   The context is created/resumed only from a user gesture (browser autoplay policy).
+   Until the local files exist in assets/, it falls back to the original <audio> elements. */
 let soundOn = false;
+let actx = null;
+const sfxBuf = {};
+const SFX_SRC = { 'hover-sfx': 'assets/sfx-move.mp3', 'click-sfx': 'assets/sfx-confirm.mp3' };
 
-function playSfx(id) {
+function initAudio() {
+    if (actx) {
+        if (actx.state === 'suspended') actx.resume();
+        return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    actx = new AC();
+    Object.entries(SFX_SRC).forEach(([id, url]) => {
+        fetch(url)
+            .then(r => r.ok ? r.arrayBuffer() : Promise.reject(r.status))
+            .then(data => actx.decodeAudioData(data))
+            .then(buf => { sfxBuf[id] = buf; })
+            .catch(() => { });
+    });
+}
+
+// rate < 1 plays lower (used for the "cancel" sound on close).
+function playSfx(id, rate = 1) {
     if (!soundOn) return;
+    const buf = sfxBuf[id];
+    if (actx && buf) {
+        if (actx.state === 'suspended') actx.resume();
+        const src = actx.createBufferSource();
+        const gain = actx.createGain();
+        src.buffer = buf;
+        src.playbackRate.value = rate * (0.95 + Math.random() * 0.1);
+        gain.gain.value = 0.4;
+        src.connect(gain).connect(actx.destination);
+        src.start();
+        return;
+    }
     const sfx = $(id);
     if (!sfx) return;
     sfx.volume = 0.4;
@@ -206,7 +247,7 @@ const views = {
         <div class="mission-container projects-view">
             <ul class="mission-list">
                 ${Object.entries(projectData).map(([key, p]) =>
-                    `<li><button type="button" class="mission-btn" data-project="${key}">${thumb(p) ? `<img class="mission-thumb" src="${thumb(p)}" alt="" loading="lazy" onerror="this.remove()">` : '<span class="mission-thumb mission-thumb-empty" aria-hidden="true">★</span>'}<span>${p.title}</span></button></li>`).join('')}
+                    `<li><button type="button" class="mission-btn" data-project="${key}">${thumb(p) ? `<img class="mission-thumb" src="${thumb(p)}" alt="" loading="lazy">` : '<span class="mission-thumb mission-thumb-empty" aria-hidden="true">★</span>'}<span>${p.title}</span></button></li>`).join('')}
             </ul>
             <div class="intel-pane">
                 <div class="video-preview" id="video-container"></div>
@@ -241,26 +282,57 @@ const views = {
         </div>`
 };
 
+let opening = false;
+const popupWindow = () => overlay.querySelector('.popup-window');
+
+// The wipe starts now; the popup appears once the slabs cover the screen (~200ms).
 function showPopup(type, trigger) {
     if (!views[type]) return;
     lastTrigger = trigger || document.activeElement;
     closing = false;
+    opening = true;
     sweep();
-    content.innerHTML = views[type]();
-    overlay.style.display = 'flex';
-    $('close-btn').focus();
-    if (type === 'projects') updateBriefing('gow', true);
+    setTimeout(() => {
+        opening = false;
+        content.innerHTML = views[type]();
+        overlay.style.display = 'flex';
+        $('close-btn').focus();
+        if (type === 'projects') updateBriefing('gow', true);
+        buildIn();
+    }, reduceMotion ? 0 : 200);
+}
+
+// Popup builds in steps: window lands, title letters slam in, content cascades.
+// Uses the individual translate/scale properties so elements keep their own CSS skew/rotation.
+function buildIn() {
+    if (reduceMotion) return;
+    popupWindow().animate([
+        { translate: '-90px 0', rotate: '-7deg', scale: '0.88' },
+        { translate: '6px 0', rotate: '1deg', scale: '1.01', offset: 0.7 },
+        { translate: '0 0', rotate: '0deg', scale: '1' }
+    ], { duration: 220, easing: 'ease-out' });
+    J.slamLetters(J.ransom($('popup-heading')), 90, 22);
+    content.querySelectorAll('.mission-list li, .skill-group, .contact-item, .intel-pane > :not(.video-preview)')
+        .forEach((el, i) => el.animate([{ translate: '-50px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+            { duration: 160, delay: 160 + Math.min(i, 12) * 35, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
+    J.kick(0.5, document.querySelector('.p5-container'));
 }
 
 function hidePopup() {
     if (closing || overlay.style.display !== 'flex') return;
     closing = true;
+    playSfx('hover-sfx', 0.75);
+    if (!reduceMotion) {
+        popupWindow().animate([{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: '150px 0', rotate: '6deg', opacity: 0 }],
+            { duration: 160, easing: 'cubic-bezier(0.6, 0, 0.9, 0.4)', fill: 'forwards' });
+    }
     sweep();
-    setTimeout(finishClose, reduceMotion ? 0 : 170);
+    setTimeout(finishClose, reduceMotion ? 0 : 200);
 }
 
 function finishClose() {
     if (!closing) return;
+    popupWindow().getAnimations().forEach(a => a.cancel());
     clearTimeout(briefingTimer);
     clearInterval(slideTimer);
     currentProject = null;
@@ -343,7 +415,7 @@ function loadTrailer(container, key) {
     container.innerHTML = `
         <iframe title="${data.title} trailer"
             src="${data.video}?autoplay=1&mute=1&controls=0&modestbranding=1&rel=0"
-            allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         <div class="video-overlay"></div>`;
 }
 
@@ -361,6 +433,8 @@ function select(i, focus) {
     sel = next;
     menuBtns.forEach((b, n) => b.classList.toggle('selected', n === sel));
     const b = menuBtns[sel];
+    // New jagged highlight shape each time an item is selected.
+    if (changed || !b.style.getPropertyValue('--cp')) b.style.setProperty('--cp', J.jag());
     // Instant swap plus a short overshoot punch (ends on the .selected transform).
     if (changed && !reduceMotion && b.animate) {
         const t = 'skewX(-20deg) translateX(-10px) ';
@@ -375,17 +449,57 @@ menuBtns.forEach((btn, i) => {
     btn.addEventListener('mouseenter', () => { if (sel !== i) playSfx('hover-sfx'); select(i); bodyPulse(true); });
     btn.addEventListener('focus', () => { select(i); bodyPulse(btn.matches(':focus-visible')); });
     btn.addEventListener('blur', () => bodyPulse(false));
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', (e) => {
+        if (opening || overlay.style.display === 'flex') return;
         playSfx('click-sfx');
         bodyPulse(false);
-        showPopup(btn.dataset.popup, btn);
+        opening = true;
+        setTimeout(() => showPopup(btn.dataset.popup, btn), confirmBeat(btn, e));
     });
 });
+
+// Confirm beat: squash, ~70ms white impact frame (hit-stop), starburst at the click point, small shake.
+// Returns how long to hold before the wipe starts.
+function confirmBeat(btn, e) {
+    if (reduceMotion) return 0;
+    const r = btn.getBoundingClientRect();
+    const fromKeyboard = !e || e.detail === 0;
+    J.burst(fromKeyboard ? r.left + r.width / 2 : e.clientX, fromKeyboard ? r.top + r.height / 2 : e.clientY, 1);
+    btn.animate([{ scale: '0.88' }, { scale: '1' }], { duration: 100, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
+    btn.classList.add('flash');
+    setTimeout(() => btn.classList.remove('flash'), 70);
+    J.kick(0.35, document.querySelector('.p5-container'));
+    return 70;
+}
+
+// Idle life: the name glitches for two frames every few seconds.
+const nameEl = document.querySelector('.glitch-text');
+if (!reduceMotion && nameEl.animate) {
+    const base = '0.06em 0.06em 0 #d30000, 0.12em 0.12em 0 #000';
+    setInterval(() => {
+        const b = document.body.classList;
+        if (document.hidden || overlay.style.display === 'flex' || b.contains('pre') || b.contains('bg-pulse')) return;
+        nameEl.animate([
+            { translate: '0 0', textShadow: base },
+            { translate: '-7px 0', textShadow: '-0.08em 0 0 #d30000, 0.08em 0 0 #fff' },
+            { translate: '5px 0', textShadow: '0.08em -0.03em 0 #d30000, -0.06em 0.03em 0 #000' },
+            { translate: '0 0', textShadow: base }
+        ], { duration: 130, easing: 'steps(1, end)' });
+    }, 2600);
+}
+
+// Thumbnails that fail to load are removed (replaces the inline onerror, so a strict CSP works).
+content.addEventListener('error', (e) => {
+    if (e.target.matches && e.target.matches('.mission-thumb')) e.target.remove();
+}, true);
 
 // Pulse ends when the pointer leaves the whole menu, not each button (no flicker across the gaps).
 document.querySelector('.menu').addEventListener('mouseleave', () => bodyPulse(false));
 
-$('sound-toggle').addEventListener('click', () => setSound(!soundOn));
+$('sound-toggle').addEventListener('click', () => {
+    setSound(!soundOn);
+    if (soundOn) initAudio();
+});
 $('close-btn').addEventListener('click', hidePopup);
 overlay.addEventListener('click', (e) => { if (e.target === overlay) hidePopup(); });
 
@@ -427,11 +541,17 @@ document.addEventListener('keydown', (e) => {
 
 try { if (localStorage.getItem('sound') === '1') setSound(true); } catch (e) { }
 
-// Browsers block autoplay, so resume remembered music on the first interaction.
-document.addEventListener('pointerdown', () => {
+// Browsers block autoplay, so audio starts on the first interaction (music resumes, Web Audio unlocks).
+function firstGesture() {
+    document.removeEventListener('pointerdown', firstGesture);
+    document.removeEventListener('keydown', firstGesture);
+    if (!soundOn) return;
+    initAudio();
     const bgm = $('bgm');
-    if (soundOn && bgm && bgm.paused) bgm.play().catch(() => { });
-}, { once: true });
+    if (bgm && bgm.paused) bgm.play().catch(() => { });
+}
+document.addEventListener('pointerdown', firstGesture);
+document.addEventListener('keydown', firstGesture);
 
 
 // Intro: a red slash wipes the screen, then the name and menu slam in.
@@ -448,6 +568,8 @@ function playIntro() {
 function startIntro() {
     const reveal = () => { document.body.classList.remove('pre'); playIntro(); };
     if (reduceMotion) { reveal(); return; }
+    // First visit this session: the all-out intro, then the usual slam-in. Otherwise the quick wipe.
+    if (J.shouldPlayIntro()) { J.playIntro().then(reveal); return; }
     restart($('intro-sweep'), 'run');
     setTimeout(reveal, 180);
 }
