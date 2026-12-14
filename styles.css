@@ -2037,3 +2037,79 @@ body.intro .hud {
 .p5-btn {
     font-size: clamp(1.5rem, min(5vw, 4.2vh), 2.4rem);
 }
+
+/* Phones: the Mission Log fills the space left under the title (which can wrap to two lines),
+   so only the details pane scrolls and its MORE cue stays inside the popup. */
+@media (max-width: 768px) {
+    #popup-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .projects-view {
+        flex: 1 1 auto;
+        height: auto;
+        max-height: 560px;
+        min-height: 0;
+    }
+}
+
+/* Side panel scales with the screen so it fills the red area on large monitors. */
+.menu-panel {
+    width: clamp(260px, 28vw, 600px);
+    height: clamp(300px, 62vh, 620px);
+}
+
+.panel-body {
+    gap: clamp(10px, 1.2vw, 20px);
+    padding: clamp(14px, 1.4vw, 26px);
+}
+
+.pn-label {
+    font-size: clamp(0.95rem, 1vw, 1.35rem);
+}
+
+.pn-big {
+    font-size: clamp(1.6rem, 2.8vw, 3.6rem);
+}
+
+.pn-rows span {
+    font-size: clamp(1.05rem, 1.3vw, 1.7rem);
+}
+
+.pn-thumb strong {
+    font-size: clamp(1.15rem, 1.5vw, 2rem);
+}
+
+.pn-tags .platform-tag,
+.pn-tags .role-tag {
+    font-size: clamp(0.9rem, 1vw, 1.3rem);
+}
+
+.pn-stamp {
+    font-size: clamp(1.3rem, 1.7vw, 2.3rem);
+}
+
+.pn-skills span {
+    font-size: clamp(1.15rem, 1.5vw, 2rem);
+}
+
+.pn-email {
+    font-size: clamp(0.95rem, 1vw, 1.3rem);
+}
+
+.pn-book {
+    font-size: clamp(1.2rem, 1.5vw, 2rem);
+}
+
+/* Same MORE cue on the project list when it scrolls (phones, short screens). */
+.mission-list .list-cue {
+    position: sticky;
+    bottom: 0;
+    height: 48px;
+    margin: -48px 0 0;
+}
+
+.projects-view .mission-list.scrolled-down {
+    box-shadow: inset 0 12px 10px -10px rgba(0, 0, 0, 0.35);
+}

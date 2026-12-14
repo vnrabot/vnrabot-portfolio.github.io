@@ -270,6 +270,7 @@ const views = {
                 <li class="mission-marker" id="mission-marker" aria-hidden="true"><span>★</span></li>
                 ${Object.entries(projectData).map(([key, p]) =>
                     `<li><button type="button" class="mission-btn" data-project="${key}"><span class="mission-badge" aria-hidden="true">${key.toUpperCase()}</span><span>${p.title}</span></button></li>`).join('')}
+                <li class="scroll-cue list-cue" aria-hidden="true"><span>&#9660; MORE</span></li>
             </ul>
             <div class="intel-pane">
                 <div class="pv-wrap">
@@ -346,7 +347,7 @@ function buildIn() {
         { translate: '0 0', rotate: '0deg', scale: '1' }
     ], { duration: 220, easing: 'ease-out' });
     J.slamLetters(letters, 90, 22);
-    content.querySelectorAll('.mission-list li:not(.mission-marker), .skill-group, .fact-rows li, .intel-pane > :not(.pv-wrap):not(.scroll-cue)')
+    content.querySelectorAll('.mission-list li:not(.mission-marker):not(.scroll-cue), .skill-group, .fact-rows li, .intel-pane > :not(.pv-wrap):not(.scroll-cue)')
         .forEach((el, i) => el.animate([{ translate: '-50px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
             { duration: 160, delay: 160 + Math.min(i, 12) * 35, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
     J.kick(0.5, document.querySelector('.p5-container'));
@@ -474,16 +475,19 @@ function updateBriefing(key, immediate) {
     briefingTimer = setTimeout(render, 120);
 }
 
-// Scroll cue: "MORE" at the bottom while the details pane has content below the fold,
-// a top shadow once scrolled. Classes are toggled from JS so it works in every browser.
+// Scroll cue: "MORE" at the bottom while the project list or the details pane has content
+// below the fold, a top shadow once scrolled. Classes are toggled from JS so it works in every browser.
 function updateScrollCue() {
-    const pane = document.querySelector('.projects-view .intel-pane');
-    if (!pane) return;
-    pane.classList.toggle('can-scroll-down', pane.scrollHeight - pane.clientHeight - pane.scrollTop > 4);
-    pane.classList.toggle('scrolled-down', pane.scrollTop > 4);
+    document.querySelectorAll('.projects-view .intel-pane, .projects-view .mission-list').forEach(el => {
+        el.classList.toggle('can-scroll-down', el.scrollHeight - el.clientHeight - el.scrollTop > 4);
+        el.classList.toggle('scrolled-down', el.scrollTop > 4);
+    });
 }
 // scroll and load don't bubble, so listen in the capture phase.
-content.addEventListener('scroll', (e) => { if (e.target.classList && e.target.classList.contains('intel-pane')) updateScrollCue(); }, true);
+content.addEventListener('scroll', (e) => {
+    const c = e.target.classList;
+    if (c && (c.contains('intel-pane') || c.contains('mission-list'))) updateScrollCue();
+}, true);
 content.addEventListener('load', updateScrollCue, true);
 window.addEventListener('resize', updateScrollCue);
 
