@@ -230,14 +230,22 @@ function cardRows() {
     const row = (label, href, text, extra = '') => `
         <a class="card-row" href="${href}"${extra}><b>${label}</b><span>${text}</span></a>`;
     const ext = ' target="_blank" rel="noopener noreferrer"';
-    return `<div class="card-rows">
+    // Book a call gets its own big button (offset from the list so it reads as the main action).
+    const cta = c.booking ? `
+        <a class="card-cta" href="${c.booking}"${ext}>
+            <span class="cta-star" aria-hidden="true">★</span>
+            <span class="cta-text"><strong>BOOK A CALL</strong><small>Pick a time on my calendar</small></span>
+            <span class="cta-go" aria-hidden="true">GO ▶</span>
+        </a>` : '';
+    return `${cta}<div class="card-rows">
         ${row('EMAIL', 'mailto:' + c.email, c.email)}
-        ${c.booking ? row('BOOK A CALL', c.booking, 'Pick a time on my calendar', ext) : ''}
         ${row('LINKEDIN', c.linkedin, c.linkedin.replace('https://www.', ''), ext)}
         ${row('GITHUB', c.github, c.github.replace('https://', ''), ext)}
         ${row('RÉSUMÉ', 'assets/Vincent-Rabot-Resume.pdf', 'Download PDF', ' download')}
     </div>`;
 }
+
+const ABOUT_FACTS = ['LOC: PHILIPPINES', 'RANK: MID-LEVEL', 'STATUS: ACTIVE'];
 
 // About: the quick-facts as slanted rows (first one highlighted, highlight follows the pointer).
 function factRows(list) {
@@ -251,7 +259,7 @@ const views = {
             <div class="intel-pane">
                 <h3 class="intel-title">VINCENT GABRIEL V. RABOT</h3>
                 <p class="intel-desc">Game Developer operating at the intersection of high-fidelity gameplay and clean architecture. With 3 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding, including AI-run worktrees for investigation and code review, to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
-                ${factRows(['LOC: PHILIPPINES', 'RANK: MID-LEVEL', 'STATUS: ACTIVE'])}
+                ${factRows(ABOUT_FACTS)}
             </div>
         </div>`,
 
@@ -352,7 +360,7 @@ function throwCard(card, letters) {
         { transform: 'perspective(900px) rotate(-4deg) scale(1)' }
     ], { duration: 420, easing: 'cubic-bezier(0.15, 0.7, 0.3, 1)' });
     J.slamLetters(letters, 420, 22);
-    card.querySelectorAll('.card-msg, .card-row').forEach((el, i) => el.animate(
+    card.querySelectorAll('.card-msg, .card-cta, .card-row').forEach((el, i) => el.animate(
         [{ translate: '-60px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
         { duration: 150, delay: 520 + i * 45, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
     setTimeout(() => {
@@ -539,11 +547,12 @@ function select(i, focus) {
     sel = next;
     menuBtns.forEach((b, n) => b.classList.toggle('selected', n === sel));
     const b = menuBtns[sel];
+    if (changed || !panelKey) menuDetails(b);
     // New jagged highlight shape each time an item is selected.
     if (changed || !b.style.getPropertyValue('--cp')) b.style.setProperty('--cp', J.jag());
     // Instant swap plus a short overshoot punch (ends on the .selected transform).
     if (changed && !isReduced() && b.animate) {
-        const t = 'skewX(-20deg) translateX(-10px) ';
+        const t = 'skewX(-20deg) ';
         b.animate([{ transform: t + 'scale(1.25)' }, { transform: t + 'scale(1.05)', offset: 0.6 }, { transform: t + 'scale(1.1)' }],
             { duration: 150, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
     }
@@ -578,20 +587,111 @@ function confirmBeat(btn, e) {
     return 70;
 }
 
-// Idle life: the name glitches for two frames every few seconds.
-const nameEl = document.querySelector('.glitch-text');
-if (nameEl.animate) {
-    const base = '0.06em 0.06em 0 #d30000, 0.12em 0.12em 0 #000';
-    setInterval(() => {
-        const b = document.body.classList;
-        if (isReduced() || document.hidden || overlay.style.display === 'flex' || b.contains('pre') || b.contains('bg-pulse')) return;
-        nameEl.animate([
-            { translate: '0 0', textShadow: base },
-            { translate: '-7px 0', textShadow: '-0.08em 0 0 #d30000, 0.08em 0 0 #fff' },
-            { translate: '5px 0', textShadow: '0.08em -0.03em 0 #d30000, -0.06em 0.03em 0 #000' },
-            { translate: '0 0', textShadow: base }
-        ], { duration: 130, easing: 'steps(1, end)' });
-    }, 2600);
+/* ---------- Title screen ----------
+   Ransom-note name (re-shuffles only when hovered: nothing on the menu animates on a timer
+   except the star and the clock), Manila date/time badge, description bar, side panel. */
+const nameParts = [...document.querySelectorAll('.glitch-text .nm')];
+function shuffleName(animate) {
+    const letters = nameParts.flatMap(el => J.ransom(el, { palette: [0, 1, 2, 3], minEm: 1, maxEm: 1, random: true }));
+    if (animate) J.slamLetters(letters, 0, 18);
+}
+shuffleName(false);
+let lastShuffle = 0;
+document.querySelector('.glitch-text').addEventListener('mouseenter', () => {
+    const now = performance.now();
+    if (now - lastShuffle < 800) return;
+    lastShuffle = now;
+    shuffleName(!isReduced());
+});
+
+function updateHud() {
+    const now = new Date();
+    const f = (o) => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'Asia/Manila' }, o)).format(now);
+    $('hud-day').textContent = f({ day: 'numeric' });
+    $('hud-wd').textContent = f({ weekday: 'short' }).toUpperCase();
+    $('hud-mo').textContent = f({ month: 'short' }).toUpperCase();
+    $('hud-tm').textContent = 'MANILA ' + f({ hour: 'numeric', minute: '2-digit' });
+}
+updateHud();
+setInterval(updateHud, 30000);
+
+const bookChip = $('book-chip');
+if (infoData.contact.booking) {
+    bookChip.href = infoData.contact.booking;
+    bookChip.hidden = false;
+    bookChip.addEventListener('mouseenter', () => setBar('BOOK A CALL', 'Grab a slot on my calendar'));
+    bookChip.addEventListener('mouseleave', () => menuDetails(menuBtns[sel], true));
+}
+
+function setBar(label, text) {
+    $('bar-label').textContent = label;
+    const t = $('bar-text');
+    t.textContent = text;
+    if (!isReduced()) t.animate([{ translate: '-30px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 140, easing: 'steps(3, end)' });
+}
+
+// Side panel content per menu item (all from the site's own data).
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const panels = {
+    about: () => `
+        <span class="pn-label">PHANTOM PROFILE</span>
+        <strong class="pn-big">VINCENT GABRIEL V. RABOT</strong>
+        <div class="pn-rows">${ABOUT_FACTS.map((t, i) => `<span${i === 0 ? ' class="on"' : ''}>${t}</span>`).join('')}</div>
+        <span class="pn-stamp">3 YRS PRO</span>`,
+    projects: () => {
+        const p = projectData.gow;
+        return `
+        <span class="pn-label">FEATURED MISSION</span>
+        <div class="pn-thumb"><img src="${thumb(p)}" alt="" loading="lazy"><strong>${esc(p.title)}</strong></div>
+        <div class="pn-tags"><span class="platform-tag">${p.platform}</span><span class="role-tag">${p.role.toUpperCase()}</span></div>
+        <span class="pn-stamp">${Object.keys(projectData).length} PROJECTS</span>`;
+    },
+    skills: () => `
+        <span class="pn-label">SKILL SET</span>
+        <strong class="pn-big">MAIN LOADOUT</strong>
+        <div class="pn-skills">${['UNITY', 'C#', 'C++', 'GAMEPLAY SYSTEMS', 'OPTIMIZATION'].map(t => `<span>${t}</span>`).join('')}</div>`,
+    contact: () => `
+        <span class="pn-label">CALLING CARD</span>
+        <strong class="pn-big">LET'S TALK</strong>
+        <div class="pn-mini">
+            <span class="pn-email">${esc(infoData.contact.email)}</span>
+            ${infoData.contact.booking ? `<a class="pn-book" href="${infoData.contact.booking}" target="_blank" rel="noopener noreferrer">★ BOOK A CALL</a>` : ''}
+        </div>`
+};
+
+let panelKey = null;
+let panelTimer = null;
+function fillPanel(key) {
+    const body = $('panel-body');
+    body.innerHTML = panels[key]();
+    body.querySelectorAll('.pn-thumb img').forEach(img => img.addEventListener('error', () => img.remove()));
+    if (isReduced()) return;
+    [...body.children].forEach((c, n) => c.animate([{ translate: '-24px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+        { duration: 130, delay: n * 35, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
+    body.querySelectorAll('.pn-stamp, .pn-skills span, .pn-tags span').forEach((s, n) => s.animate(
+        [{ scale: '1.9', opacity: 0 }, { scale: '0.94', opacity: 1, offset: 0.7 }, { scale: '1', opacity: 1 }],
+        { duration: 130, delay: 140 + n * 40, easing: 'steps(3, end)', fill: 'backwards' }));
+}
+
+// Bar updates at once; the panel waits ~80ms so a fast sweep down the menu doesn't flicker.
+function menuDetails(btn, barOnly) {
+    if (!btn) return;
+    setBar(btn.textContent, btn.dataset.desc || '');
+    if (barOnly) return;
+    const key = btn.dataset.popup;
+    if (key === panelKey) return;
+    clearTimeout(panelTimer);
+    const first = panelKey === null;
+    panelKey = key;
+    if (first || isReduced()) { fillPanel(key); return; }
+    panelTimer = setTimeout(() => {
+        document.querySelectorAll('.panel-slab').forEach((s, n) => {
+            s.getAnimations().forEach(a => a.cancel());
+            s.animate([{ clipPath: SLAB[0] }, { clipPath: SLAB[1], offset: 0.45 }, { clipPath: SLAB[2] }],
+                { duration: 260, delay: n * 35, easing: 'cubic-bezier(0.7, 0, 0.3, 1)' });
+        });
+        panelTimer = setTimeout(() => fillPanel(key), 120);
+    }, 80);
 }
 
 
@@ -694,7 +794,7 @@ function startIntro() {
     setTimeout(reveal, 180);
 }
 
-select(0);
+select(1);
 window.addEventListener('resize', () => select(sel));
 window.addEventListener('load', () => select(sel));
 

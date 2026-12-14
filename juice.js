@@ -156,7 +156,7 @@
             if (c === ' ') { word = null; const gap = document.createElement('span'); gap.className = 'rl-space'; gap.setAttribute('aria-hidden', 'true'); el.appendChild(gap); return; }
             if (!word) { word = document.createElement('span'); word.className = 'rl-word'; word.setAttribute('aria-hidden', 'true'); el.appendChild(word); }
             const sp = document.createElement('span');
-            const s = STYLES[palette[(n * 5 + text.length) % palette.length]];
+            const s = STYLES[palette[opts.random ? Math.floor(Math.random() * palette.length) : (n * 5 + text.length) % palette.length]];
             const r = rnd(-9, 9).toFixed(1);
             sp.className = 'rl';
             sp.textContent = c;
