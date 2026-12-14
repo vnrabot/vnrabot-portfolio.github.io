@@ -2,7 +2,28 @@
    ransom-note titles, and the once-per-session "all-out" intro. All code-drawn, no image assets.
    Animates transform/opacity (plus clip-path on the wipes) with the Web Animations API. */
 (function () {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    /* ---------- Motion setting ----------
+       Default follows the OS (prefers-reduced-motion). A saved site choice ('full' / 'reduced') overrides it.
+       Written to <html data-motion="full|reduced"> so CSS and script.js share one source of truth. */
+    const MOTION_KEY = 'motion';
+    const sysReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function savedMotion() {
+        try { return localStorage.getItem(MOTION_KEY); } catch (e) { return null; }
+    }
+    function applyMotion() {
+        const s = savedMotion();
+        document.documentElement.dataset.motion = (s === 'full' || s === 'reduced') ? s : (sysReduce.matches ? 'reduced' : 'full');
+        document.dispatchEvent(new Event('motionchange'));
+    }
+    function reduced() {
+        return document.documentElement.dataset.motion === 'reduced';
+    }
+    function setMotion(full) {
+        try { localStorage.setItem(MOTION_KEY, full ? 'full' : 'reduced'); } catch (e) { }
+        applyMotion();
+    }
+    applyMotion();
+    sysReduce.addEventListener('change', applyMotion);
     const rnd = (a, b) => a + Math.random() * (b - a);
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const SVG = 'http://www.w3.org/2000/svg';
@@ -27,7 +48,7 @@
     }
 
     function kick(amount, el) {
-        if (reduceMotion) return;
+        if (reduced()) return;
         if (el && el !== shakeEl) {
             if (shakeEl) shakeEl.style.transform = '';
             shakeEl = el;
@@ -52,7 +73,7 @@
     }
 
     function burst(x, y, size = 1, fill = '#fff', host) {
-        if (reduceMotion) return;
+        if (reduced()) return;
         host = host || layer();
         const sv = document.createElementNS(SVG, 'svg');
         sv.setAttribute('viewBox', '-50 -50 100 100');
@@ -97,7 +118,7 @@
         'polygon(120% 0, 120% 0, 100% 100%, 100% 100%)'
     ];
     function sweep(top) {
-        if (reduceMotion) return;
+        if (reduced()) return;
         ['sweep-b', 'sweep', 'sweep-w'].forEach((id, n) => {
             const el = document.getElementById(id);
             if (!el) return;
@@ -153,7 +174,7 @@
 
     // Letters slam in one after another (scale only, so each letter keeps its own rotation).
     function slamLetters(letters, delay = 0, gap = 22) {
-        if (reduceMotion) return;
+        if (reduced()) return;
         letters.forEach((sp, i) => sp.animate([{ scale: '2.4', opacity: 0 }, { scale: '1', opacity: 1 }],
             { duration: 120, delay: delay + i * gap, easing: 'steps(3, end)', fill: 'backwards' }));
     }
@@ -163,7 +184,7 @@
     const STAMP_WORD = 'GAME ON';
 
     function shouldPlayIntro() {
-        if (reduceMotion) return false;
+        if (reduced()) return false;
         try { return sessionStorage.getItem(INTRO_KEY) !== '1'; } catch (e) { return true; }
     }
 
@@ -359,5 +380,5 @@
         ], { duration: 150, easing: 'steps(5, end)' }).onfinish = () => d.remove();
     }
 
-    window.Juice = { reduceMotion, kick, burst, sweep, jag, ransom, slamLetters, shouldPlayIntro, playIntro };
+    window.Juice = { reduced, setMotion, kick, burst, sweep, jag, ransom, slamLetters, shouldPlayIntro, playIntro };
 })();

@@ -142,10 +142,15 @@ body.bg-pulse .glitch-text {
     color: var(--p5-white);
 }
 
-.sound-toggle {
+.toggles {
     position: fixed;
     left: 16px;
     bottom: 16px;
+    display: flex;
+    gap: 12px;
+}
+
+.sound-toggle {
     padding: 8px 14px;
     font-family: inherit;
     font-size: 0.8rem;
@@ -631,16 +636,29 @@ body.intro .p5-btn {
     }
 }
 
+/* Reduced motion: <html data-motion="reduced"> comes from the MOTION toggle or the OS default (juice.js).
+   The media query is the no-JS fallback, skipped when the visitor chose full motion. */
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+html[data-motion="reduced"] .sweep {
+    display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
-    *,
-    *::before,
-    *::after {
+    html:not([data-motion="full"]) *,
+    html:not([data-motion="full"]) *::before,
+    html:not([data-motion="full"]) *::after {
         animation: none !important;
         transition: none !important;
     }
 
-    .sweep {
+    html:not([data-motion="full"]) .sweep {
         display: none;
     }
 }
@@ -655,9 +673,10 @@ body.intro .p5-btn {
         margin: 6px;
     }
 
-    .sound-toggle {
+    .toggles {
         left: 10px;
         bottom: 10px;
+        gap: 8px;
     }
 
     .popup-window {

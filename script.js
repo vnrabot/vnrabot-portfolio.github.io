@@ -135,7 +135,11 @@ let currentProject = null;
 let briefingTimer = null;
 let slideTimer = null;
 let closing = false;
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion: one source of truth, <html data-motion> set by juice.js (falls back to the OS setting).
+const isReduced = () => {
+    const m = document.documentElement.dataset.motion;
+    return m ? m === 'reduced' : window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
 
 function restart(el, cls) {
     if (!el) return;
@@ -146,7 +150,7 @@ function restart(el, cls) {
 // Juice helpers live in juice.js; fall back to the old single wipe and no-ops if it failed to load.
 const J = window.Juice || {
     kick() { }, burst() { }, sweep() { restart($('sweep'), 'run'); }, jag() { return ''; },
-    ransom() { return []; }, slamLetters() { }, shouldPlayIntro() { return false; }
+    ransom() { return []; }, slamLetters() { }, shouldPlayIntro() { return false; }, setMotion() { }
 };
 const sweep = () => J.sweep();
 
@@ -299,19 +303,25 @@ function showPopup(type, trigger) {
         $('close-btn').focus();
         if (type === 'projects') updateBriefing('gow', true);
         buildIn();
-    }, reduceMotion ? 0 : 200);
+    }, isReduced() ? 0 : 200);
 }
 
 // Popup builds in steps: window lands, title letters slam in, content cascades.
 // Uses the individual translate/scale properties so elements keep their own CSS skew/rotation.
 function buildIn() {
-    if (reduceMotion) return;
+    const letters = J.ransom($('popup-heading'));
+    if (isReduced()) {
+        // Reduced: keep the look, drop the movement. Quick fade plus a soft letter stagger.
+        popupWindow().animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
+        letters.forEach((sp, i) => sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100, delay: i * 15, fill: 'backwards' }));
+        return;
+    }
     popupWindow().animate([
         { translate: '-90px 0', rotate: '-7deg', scale: '0.88' },
         { translate: '6px 0', rotate: '1deg', scale: '1.01', offset: 0.7 },
         { translate: '0 0', rotate: '0deg', scale: '1' }
     ], { duration: 220, easing: 'ease-out' });
-    J.slamLetters(J.ransom($('popup-heading')), 90, 22);
+    J.slamLetters(letters, 90, 22);
     content.querySelectorAll('.mission-list li, .skill-group, .contact-item, .intel-pane > :not(.video-preview)')
         .forEach((el, i) => el.animate([{ translate: '-50px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
             { duration: 160, delay: 160 + Math.min(i, 12) * 35, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
@@ -322,12 +332,14 @@ function hidePopup() {
     if (closing || overlay.style.display !== 'flex') return;
     closing = true;
     playSfx('hover-sfx', 0.75);
-    if (!reduceMotion) {
+    if (isReduced()) {
+        popupWindow().animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
+    } else {
         popupWindow().animate([{ translate: '0 0', rotate: '0deg', opacity: 1 }, { translate: '150px 0', rotate: '6deg', opacity: 0 }],
             { duration: 160, easing: 'cubic-bezier(0.6, 0, 0.9, 0.4)', fill: 'forwards' });
     }
     sweep();
-    setTimeout(finishClose, reduceMotion ? 0 : 200);
+    setTimeout(finishClose, isReduced() ? 120 : 200);
 }
 
 function finishClose() {
@@ -436,7 +448,7 @@ function select(i, focus) {
     // New jagged highlight shape each time an item is selected.
     if (changed || !b.style.getPropertyValue('--cp')) b.style.setProperty('--cp', J.jag());
     // Instant swap plus a short overshoot punch (ends on the .selected transform).
-    if (changed && !reduceMotion && b.animate) {
+    if (changed && !isReduced() && b.animate) {
         const t = 'skewX(-20deg) translateX(-10px) ';
         b.animate([{ transform: t + 'scale(1.25)' }, { transform: t + 'scale(1.05)', offset: 0.6 }, { transform: t + 'scale(1.1)' }],
             { duration: 150, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
@@ -461,7 +473,7 @@ menuBtns.forEach((btn, i) => {
 // Confirm beat: squash, ~70ms white impact frame (hit-stop), starburst at the click point, small shake.
 // Returns how long to hold before the wipe starts.
 function confirmBeat(btn, e) {
-    if (reduceMotion) return 0;
+    if (isReduced()) return 0;
     const r = btn.getBoundingClientRect();
     const fromKeyboard = !e || e.detail === 0;
     J.burst(fromKeyboard ? r.left + r.width / 2 : e.clientX, fromKeyboard ? r.top + r.height / 2 : e.clientY, 1);
@@ -474,11 +486,11 @@ function confirmBeat(btn, e) {
 
 // Idle life: the name glitches for two frames every few seconds.
 const nameEl = document.querySelector('.glitch-text');
-if (!reduceMotion && nameEl.animate) {
+if (nameEl.animate) {
     const base = '0.06em 0.06em 0 #d30000, 0.12em 0.12em 0 #000';
     setInterval(() => {
         const b = document.body.classList;
-        if (document.hidden || overlay.style.display === 'flex' || b.contains('pre') || b.contains('bg-pulse')) return;
+        if (isReduced() || document.hidden || overlay.style.display === 'flex' || b.contains('pre') || b.contains('bg-pulse')) return;
         nameEl.animate([
             { translate: '0 0', textShadow: base },
             { translate: '-7px 0', textShadow: '-0.08em 0 0 #d30000, 0.08em 0 0 #fff' },
@@ -500,6 +512,23 @@ $('sound-toggle').addEventListener('click', () => {
     setSound(!soundOn);
     if (soundOn) initAudio();
 });
+
+// Motion toggle: starts from the OS setting; a click saves the visitor's choice (juice.js stores it).
+function syncMotionToggle() {
+    const full = !isReduced();
+    const btn = $('motion-toggle');
+    btn.textContent = full ? 'MOTION: FULL' : 'MOTION: REDUCED';
+    btn.setAttribute('aria-pressed', String(full));
+}
+$('motion-toggle').addEventListener('click', () => {
+    const full = isReduced();
+    J.setMotion(full);
+    syncMotionToggle();
+    // Turning motion on: play the intro if it hasn't run this session, then the menu slam-in.
+    if (full && J.shouldPlayIntro()) J.playIntro().then(playIntro);
+});
+document.addEventListener('motionchange', syncMotionToggle);
+syncMotionToggle();
 $('close-btn').addEventListener('click', hidePopup);
 overlay.addEventListener('click', (e) => { if (e.target === overlay) hidePopup(); });
 
@@ -559,7 +588,7 @@ function playIntro() {
     const body = document.body;
     body.classList.remove('intro');
     marker.classList.remove('ready');
-    if (reduceMotion) { marker.classList.add('ready'); return; }
+    if (isReduced()) { marker.classList.add('ready'); return; }
     void body.offsetWidth;
     body.classList.add('intro');
     setTimeout(() => marker.classList.add('ready'), 1300);
@@ -567,7 +596,7 @@ function playIntro() {
 
 function startIntro() {
     const reveal = () => { document.body.classList.remove('pre'); playIntro(); };
-    if (reduceMotion) { reveal(); return; }
+    if (isReduced()) { reveal(); return; }
     // First visit this session: the all-out intro, then the usual slam-in. Otherwise the quick wipe.
     if (J.shouldPlayIntro()) { J.playIntro().then(reveal); return; }
     restart($('intro-sweep'), 'run');
