@@ -17,7 +17,7 @@ const infoData = {
         github: "https://github.com/vnrabot",
         // Google Calendar appointment schedule link (Calendar > booking page > Share > Copy link).
         // Leave empty to hide the BOOK A CALL row.
-        booking: ""
+        booking: "https://calendar.app.google/AbVF4GqjrS4bCfNA9"
     }
 };
 
