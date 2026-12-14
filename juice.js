@@ -3,16 +3,15 @@
    Animates transform/opacity (plus clip-path on the wipes) with the Web Animations API. */
 (function () {
     /* ---------- Motion setting ----------
-       Default follows the OS (prefers-reduced-motion). A saved site choice ('full' / 'reduced') overrides it.
+       Default is full motion for everyone. Visitors can switch to 'reduced' with the MOTION toggle (saved).
        Written to <html data-motion="full|reduced"> so CSS and script.js share one source of truth. */
     const MOTION_KEY = 'motion';
-    const sysReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     function savedMotion() {
         try { return localStorage.getItem(MOTION_KEY); } catch (e) { return null; }
     }
     function applyMotion() {
         const s = savedMotion();
-        document.documentElement.dataset.motion = (s === 'full' || s === 'reduced') ? s : (sysReduce.matches ? 'reduced' : 'full');
+        document.documentElement.dataset.motion = s === 'reduced' ? 'reduced' : 'full';
         document.dispatchEvent(new Event('motionchange'));
     }
     function reduced() {
@@ -23,7 +22,6 @@
         applyMotion();
     }
     applyMotion();
-    sysReduce.addEventListener('change', applyMotion);
     const rnd = (a, b) => a + Math.random() * (b - a);
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
     const SVG = 'http://www.w3.org/2000/svg';
@@ -32,13 +30,15 @@
        Events add trauma (0..1). Offset = max * trauma^2 * random, so small hits stay subtle
        and repeated hits stack. Trauma decays linearly; the loop only runs while shaking. */
     const SHAKE = { maxX: 14, maxY: 10, maxRot: 1.5, decay: 2.2 };
+    // Effects were tuned on a ~600px stage; scale them up on bigger screens so they read the same.
+    const vpScale = () => Math.min(1.8, Math.max(1, Math.min(innerWidth, innerHeight) / 600));
     let trauma = 0, shakeEl = null, rafId = 0, last = 0;
 
     function shakeTick(t) {
         const dt = Math.min(0.05, (t - last) / 1000);
         last = t;
         trauma = Math.max(0, trauma - SHAKE.decay * dt);
-        const s = trauma * trauma;
+        const s = trauma * trauma * vpScale();
         if (shakeEl) {
             shakeEl.style.transform = s > 0
                 ? `translate(${(rnd(-1, 1) * SHAKE.maxX * s).toFixed(1)}px, ${(rnd(-1, 1) * SHAKE.maxY * s).toFixed(1)}px) rotate(${(rnd(-1, 1) * SHAKE.maxRot * s).toFixed(2)}deg)`
@@ -74,7 +74,7 @@
 
     function burst(x, y, size = 1, fill = '#fff', host) {
         if (reduced()) return;
-        host = host || layer();
+        if (!host) { host = layer(); size *= vpScale(); }
         const sv = document.createElementNS(SVG, 'svg');
         sv.setAttribute('viewBox', '-50 -50 100 100');
         sv.setAttribute('class', 'fx-burst');

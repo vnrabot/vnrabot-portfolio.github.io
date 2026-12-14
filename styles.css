@@ -110,7 +110,7 @@ body.bg-pulse .glitch-text {
 .p5-btn::before {
     content: "";
     position: absolute;
-    inset: 6px -18px -10px 14px;
+    inset: 32% -16px -9px 16%;
     z-index: -1;
     background: var(--p5-red);
     clip-path: var(--cp, none);
@@ -228,25 +228,32 @@ body.bg-pulse .glitch-text {
 
 .close-btn {
     position: absolute;
-    top: -20px;
-    right: -20px;
-    padding: 10px 20px;
+    top: -22px;
+    right: -22px;
+    z-index: 2;
+    padding: 10px 22px;
     font-family: inherit;
-    font-weight: bold;
-    background: var(--p5-black);
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+    background: var(--p5-red);
     color: var(--p5-white);
-    border: none;
+    border: 3px solid var(--p5-white);
+    box-shadow: 5px 5px 0 var(--p5-black);
     cursor: pointer;
     transform: rotate(5deg);
     transition: 0.1s steps(2);
 }
 
+.close-btn::before {
+    content: "\2715  ";
+}
+
 .close-btn:hover,
 .close-btn:focus-visible {
-    background: var(--p5-red);
-    outline: 3px solid var(--p5-black);
+    background: var(--p5-black);
+    outline: 3px solid var(--p5-red);
     outline-offset: 2px;
-    transform: rotate(0deg) scale(1.1);
+    transform: rotate(0deg) scale(1.12);
 }
 
 .mission-container {
@@ -307,24 +314,52 @@ body.bg-pulse .glitch-text {
     transition: all 0.1s steps(2);
 }
 
-.mission-btn:hover,
-.mission-btn:focus-visible,
-.active-mission .mission-btn {
+.mission-btn {
+    position: relative;
+    isolation: isolate;
+    clip-path: none;
+    transform: skewX(-6deg);
+}
+
+/* Selected: black base with a jagged red shape on top (new shape each pick via --cp). */
+.mission-btn::before,
+.mission-btn::after {
+    content: "";
+    position: absolute;
+    opacity: 0;
+}
+
+.mission-btn::after {
+    inset: 0;
+    z-index: -2;
+    background: var(--p5-black);
+}
+
+.mission-btn::before {
+    inset: 3px -8px -5px 6px;
+    z-index: -1;
     background: var(--p5-red);
+    clip-path: var(--cp, none);
+}
+
+.active-mission .mission-btn {
     color: var(--p5-white);
 }
 
-.mission-btn:hover,
+.active-mission .mission-btn::before,
+.active-mission .mission-btn::after {
+    opacity: 1;
+}
+
 .mission-btn:focus-visible {
-    transform: translateX(10px) skewX(-5deg);
-    outline: none;
+    outline: 3px solid var(--p5-black);
+    outline-offset: 2px;
 }
 
 .video-preview {
     position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
-    order: -1;
     overflow: hidden;
     background: #000 url('./assets/loading-glitch.gif') center / cover no-repeat;
     border: 4px solid var(--p5-black);
@@ -1206,4 +1241,236 @@ body.scene-1 .p5-container::before {
 
 .aoa-flash {
     pointer-events: none;
+}
+
+/* ---------- Mission Log: badges, star marker, slab wipe ---------- */
+.projects-view .mission-list {
+    position: relative;
+    padding-left: 30px;
+}
+
+.mission-marker {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--p5-red);
+    -webkit-text-stroke: 2px var(--p5-black);
+    paint-order: stroke fill;
+    pointer-events: none;
+}
+
+.mission-marker span {
+    display: inline-block;
+    animation: marker-spin 2.4s steps(12) infinite;
+}
+
+.mission-badge {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 24px;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--p5-white);
+    background: var(--p5-red);
+    border: 2px solid var(--p5-black);
+}
+
+.mission-list li:nth-child(odd) .mission-badge {
+    background: var(--p5-black);
+}
+
+.active-mission .mission-badge {
+    border-color: var(--p5-white);
+}
+
+.pv-wrap {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+}
+
+.pv-slab {
+    position: absolute;
+    inset: -20px;
+    background: var(--p5-red);
+    pointer-events: none;
+    clip-path: polygon(120% 0, 120% 0, 100% 100%, 100% 100%);
+}
+
+.pv-slab-b {
+    background: var(--p5-black);
+    transform: rotate(-5deg);
+}
+
+.video-preview .video-card strong {
+    padding: 0 1rem;
+    line-height: 1.1;
+}
+
+/* ---------- About: quick facts as slanted rows ---------- */
+.fact-rows {
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.fact-rows li {
+    width: fit-content;
+    min-width: min(100%, 420px);
+    margin: 0 0 6px;
+    padding: 4px 28px 4px 14px;
+    font-family: var(--p5-font);
+    font-size: 1.2rem;
+    letter-spacing: 0.03em;
+    color: var(--p5-black);
+    clip-path: polygon(0 0, 96% 0, 100% 100%, 4% 100%);
+}
+
+.fact-rows:not(:hover) li.on,
+.fact-rows li:hover {
+    background: var(--p5-red);
+    color: var(--p5-white);
+}
+
+/* ---------- Skills: category header turns into the slanted red row ---------- */
+.category-header {
+    padding: 2px 24px 2px 10px;
+    clip-path: polygon(0 0, 94% 0, 100% 100%, 6% 100%);
+}
+
+.skills-grid:not(:hover) .skill-group:first-child .category-header,
+.skill-group:hover .category-header {
+    background: var(--p5-red);
+}
+
+/* ---------- Contact: the calling card ---------- */
+.popup-window.card-mode {
+    max-width: 640px;
+    padding: 0;
+}
+
+.popup-window.card-mode::before,
+.popup-window.card-mode::after {
+    display: none;
+}
+
+.card-mode #popup-content {
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+}
+
+.card-mode .close-btn {
+    background: var(--p5-white);
+    color: var(--p5-black);
+    border-color: var(--p5-black);
+}
+
+.card-mode .close-btn:hover,
+.card-mode .close-btn:focus-visible {
+    background: var(--p5-black);
+    color: var(--p5-white);
+}
+
+.calling-card {
+    padding: 26px 28px 22px;
+    background: radial-gradient(rgba(0, 0, 0, 0.22) 1.6px, transparent 2px) 0 0 / 11px 11px, var(--p5-red);
+    outline: 6px solid var(--p5-black);
+    box-shadow: 14px 14px 0 var(--p5-black);
+    transform: rotate(-4deg);
+}
+
+.calling-card .p5-title.ransom {
+    margin: 0 0 12px;
+}
+
+.card-msg {
+    margin: 0 0 14px;
+    padding: 8px 12px;
+    font-family: var(--body-font);
+    font-size: 1.05rem;
+    line-height: 1.4;
+    color: var(--p5-white);
+    background: var(--p5-black);
+    transform: skewX(-4deg);
+}
+
+.card-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 10px;
+    text-decoration: none;
+    background: var(--p5-white);
+    transform: skewX(-10deg);
+}
+
+.card-row b {
+    flex: none;
+    min-width: 96px;
+    padding: 2px 8px;
+    font-family: var(--p5-font);
+    font-weight: 400;
+    font-size: 0.9rem;
+    text-align: center;
+    color: var(--p5-white);
+    background: var(--p5-black);
+}
+
+.card-row span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--body-font);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--p5-black);
+}
+
+.card-row:hover,
+.card-row:focus-visible {
+    background: var(--p5-black);
+    outline: none;
+}
+
+.card-row:hover b,
+.card-row:focus-visible b {
+    background: var(--p5-red);
+}
+
+.card-row:hover span,
+.card-row:focus-visible span {
+    color: var(--p5-white);
+}
+
+@media (max-width: 768px) {
+    .calling-card {
+        padding: 20px 16px 16px;
+        transform: rotate(-2deg);
+    }
+
+    .card-row b {
+        min-width: 78px;
+    }
+}
+
+/* Keep popup titles clear of the Close button. */
+#popup-heading.ransom {
+    padding-right: 90px;
+}
+
+@media (max-width: 768px) {
+    #popup-heading.ransom {
+        padding-right: 120px;
+    }
 }

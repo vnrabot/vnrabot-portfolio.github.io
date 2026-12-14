@@ -14,7 +14,10 @@ const infoData = {
     contact: {
         email: "vincentgabriel.rabot@gmail.com",
         linkedin: "https://www.linkedin.com/in/vgvrabs/",
-        github: "https://github.com/vnrabot"
+        github: "https://github.com/vnrabot",
+        // Google Calendar appointment schedule link (Calendar > booking page > Share > Copy link).
+        // Leave empty to hide the BOOK A CALL row.
+        booking: ""
     }
 };
 
@@ -221,18 +224,24 @@ function tags(list) {
     return list.map(t => `<span class="red-tag">${t}</span>`).join('');
 }
 
-function contactBlock() {
+// Calling card rows: each whole row is the link.
+function cardRows() {
     const c = infoData.contact;
-    const item = (label, href, text, external) => `
-        <div class="contact-item">
-            <span class="red-tag">${label}</span>
-            <a href="${href}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${text}</a>
-        </div>`;
-    return `<div class="contact-block">
-        ${item('EMAIL', 'mailto:' + c.email, c.email)}
-        ${item('LINKEDIN', c.linkedin, c.linkedin.replace('https://www.', ''), true)}
-        ${item('GITHUB', c.github, c.github.replace('https://', ''), true)}
+    const row = (label, href, text, extra = '') => `
+        <a class="card-row" href="${href}"${extra}><b>${label}</b><span>${text}</span></a>`;
+    const ext = ' target="_blank" rel="noopener noreferrer"';
+    return `<div class="card-rows">
+        ${row('EMAIL', 'mailto:' + c.email, c.email)}
+        ${c.booking ? row('BOOK A CALL', c.booking, 'Pick a time on my calendar', ext) : ''}
+        ${row('LINKEDIN', c.linkedin, c.linkedin.replace('https://www.', ''), ext)}
+        ${row('GITHUB', c.github, c.github.replace('https://', ''), ext)}
+        ${row('RÉSUMÉ', 'assets/Vincent-Rabot-Resume.pdf', 'Download PDF', ' download')}
     </div>`;
+}
+
+// About: the quick-facts as slanted rows (first one highlighted, highlight follows the pointer).
+function factRows(list) {
+    return `<ul class="fact-rows">${list.map((t, i) => `<li${i === 0 ? ' class="on"' : ''}>${t}</li>`).join('')}</ul>`;
 }
 
 const views = {
@@ -242,7 +251,7 @@ const views = {
             <div class="intel-pane">
                 <h3 class="intel-title">VINCENT GABRIEL V. RABOT</h3>
                 <p class="intel-desc">Game Developer operating at the intersection of high-fidelity gameplay and clean architecture. With 3 years of professional experience, I specialize in translating complex mechanics into seamless player experiences. My approach combines the rigor of C++/C# systems with the agility of AI-assisted coding, including AI-run worktrees for investigation and code review, to build gameplay that is both performant and polished. From optimizing memory profiling in Unity to architecting robust AI behaviors, I solve technical puzzles with the precision of a phantom.</p>
-                <div class="stack-icons">${tags(['LOC: PHILIPPINES', 'RANK: MID-LEVEL', 'STATUS: ACTIVE'])}</div>
+                ${factRows(['LOC: PHILIPPINES', 'RANK: MID-LEVEL', 'STATUS: ACTIVE'])}
             </div>
         </div>`,
 
@@ -250,11 +259,16 @@ const views = {
         <h2 class="p5-title" id="popup-heading">MISSION LOG</h2>
         <div class="mission-container projects-view">
             <ul class="mission-list">
+                <li class="mission-marker" id="mission-marker" aria-hidden="true"><span>★</span></li>
                 ${Object.entries(projectData).map(([key, p]) =>
-                    `<li><button type="button" class="mission-btn" data-project="${key}">${thumb(p) ? `<img class="mission-thumb" src="${thumb(p)}" alt="" loading="lazy">` : '<span class="mission-thumb mission-thumb-empty" aria-hidden="true">★</span>'}<span>${p.title}</span></button></li>`).join('')}
+                    `<li><button type="button" class="mission-btn" data-project="${key}"><span class="mission-badge" aria-hidden="true">${key.toUpperCase()}</span><span>${p.title}</span></button></li>`).join('')}
             </ul>
             <div class="intel-pane">
-                <div class="video-preview" id="video-container"></div>
+                <div class="pv-wrap">
+                    <div class="video-preview" id="video-container"></div>
+                    <div class="pv-slab"></div>
+                    <div class="pv-slab pv-slab-b"></div>
+                </div>
                 <h3 class="intel-title" id="proj-title"></h3>
                 <p class="intel-desc" id="proj-desc"></p>
                 <div class="stack-icons" id="tech-stack"></div>
@@ -276,13 +290,10 @@ const views = {
         </div>`,
 
     contact: () => `
-        <h2 class="p5-title" id="popup-heading">CALLING CARD</h2>
-        <div class="mission-container">
-            <div class="intel-pane">
-                <p class="intel-desc">Open to game programming roles and collaborations. The fastest way to reach me is email.</p>
-                ${contactBlock()}
-                <a class="project-link" href="assets/Vincent-Rabot-Resume.pdf" download>DOWNLOAD RÉSUMÉ</a>
-            </div>
+        <div class="calling-card" id="calling-card">
+            <h2 class="p5-title" id="popup-heading">CALLING CARD</h2>
+            <p class="card-msg">Open to game programming roles and collaborations. The fastest way to reach me is email.</p>
+            ${cardRows()}
         </div>`
 };
 
@@ -299,6 +310,7 @@ function showPopup(type, trigger) {
     setTimeout(() => {
         opening = false;
         content.innerHTML = views[type]();
+        popupWindow().classList.toggle('card-mode', type === 'contact');
         overlay.style.display = 'flex';
         $('close-btn').focus();
         if (type === 'projects') updateBriefing('gow', true);
@@ -309,23 +321,45 @@ function showPopup(type, trigger) {
 // Popup builds in steps: window lands, title letters slam in, content cascades.
 // Uses the individual translate/scale properties so elements keep their own CSS skew/rotation.
 function buildIn() {
-    const letters = J.ransom($('popup-heading'));
+    const card = $('calling-card');
+    // On the red card, skip red letter boxes so the title stays readable.
+    const letters = J.ransom($('popup-heading'), card ? { palette: [0, 1, 3] } : {});
     if (isReduced()) {
         // Reduced: keep the look, drop the movement. Quick fade plus a soft letter stagger.
         popupWindow().animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: 'ease-out' });
         letters.forEach((sp, i) => sp.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100, delay: i * 15, fill: 'backwards' }));
         return;
     }
+    if (card) { throwCard(card, letters); return; }
     popupWindow().animate([
         { translate: '-90px 0', rotate: '-7deg', scale: '0.88' },
         { translate: '6px 0', rotate: '1deg', scale: '1.01', offset: 0.7 },
         { translate: '0 0', rotate: '0deg', scale: '1' }
     ], { duration: 220, easing: 'ease-out' });
     J.slamLetters(letters, 90, 22);
-    content.querySelectorAll('.mission-list li, .skill-group, .contact-item, .intel-pane > :not(.video-preview)')
+    content.querySelectorAll('.mission-list li:not(.mission-marker), .skill-group, .fact-rows li, .intel-pane > :not(.pv-wrap)')
         .forEach((el, i) => el.animate([{ translate: '-50px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
             { duration: 160, delay: 160 + Math.min(i, 12) * 35, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
     J.kick(0.5, document.querySelector('.p5-container'));
+}
+
+// Calling card: spins in from the top-left, lands with a shake and a burst, then the rows slide in.
+function throwCard(card, letters) {
+    card.animate([
+        { transform: 'perspective(900px) translate(-260px, -220px) rotateY(360deg) rotate(-40deg) scale(0.4)' },
+        { transform: 'perspective(900px) translate(0, 0) rotateY(0deg) rotate(-2deg) scale(1.06)', offset: 0.8 },
+        { transform: 'perspective(900px) rotate(-4deg) scale(1)' }
+    ], { duration: 420, easing: 'cubic-bezier(0.15, 0.7, 0.3, 1)' });
+    J.slamLetters(letters, 420, 22);
+    card.querySelectorAll('.card-msg, .card-row').forEach((el, i) => el.animate(
+        [{ translate: '-60px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+        { duration: 150, delay: 520 + i * 45, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
+    setTimeout(() => {
+        if (!card.isConnected) return;
+        const r = card.getBoundingClientRect();
+        J.kick(0.6, document.querySelector('.p5-container'));
+        J.burst(r.right - r.width * 0.15, r.top + 20, 1.4);
+    }, 340);
 }
 
 function hidePopup() {
@@ -378,11 +412,14 @@ function updateBriefing(key, immediate) {
     if (!data || key === currentProject) return;
     currentProject = key;
 
+    let picked = null;
     document.querySelectorAll('.mission-btn').forEach(b => {
         const on = b.dataset.project === key;
         b.parentElement.classList.toggle('active-mission', on);
         b.setAttribute('aria-current', String(on));
+        if (on) picked = b;
     });
+    if (picked) pickMission(picked, immediate);
 
     const render = () => {
         const container = $('video-container');
@@ -392,6 +429,7 @@ function updateBriefing(key, immediate) {
         $('proj-desc').textContent = data.desc;
         $('tech-stack').innerHTML = (data.platform ? `<span class="platform-tag">${data.platform}</span>` : '') + `<span class="role-tag">${data.role}</span>` + tags(data.stack);
         $('proj-highlights').innerHTML = (data.highlights || []).map(h => `<li>${h}</li>`).join('');
+        if (!immediate && !isReduced()) stampDetails();
 
         const link = $('proj-link');
         link.hidden = !data.url;
@@ -403,9 +441,10 @@ function updateBriefing(key, immediate) {
         clearInterval(slideTimer);
         container.classList.remove('slides');
         if (data.video) {
-            // Thumbnail shows instantly; the heavy iframe loads only after a short dwell or on click.
-            container.style.backgroundImage = `url("${thumb(data)}"), url("./assets/loading-glitch.gif")`;
-            container.innerHTML = `<button type="button" class="trailer-btn">&#9654; PLAY TRAILER</button>`;
+            // Striped title card first; the heavy iframe loads after a short dwell or on click.
+            container.style.backgroundImage = 'none';
+            container.innerHTML = `<div class="video-card"><strong></strong></div><button type="button" class="trailer-btn">&#9654; LOAD TRAILER</button>`;
+            container.querySelector('.video-card strong').textContent = data.title;
             container.querySelector('.trailer-btn').addEventListener('click', () => loadTrailer(container, key));
             briefingTimer = setTimeout(() => loadTrailer(container, key), 500);
         } else if (data.images && data.images.length) {
@@ -413,11 +452,49 @@ function updateBriefing(key, immediate) {
         } else {
             showCard(container, data);
         }
-        if (!immediate) restart(document.querySelector('.intel-pane'), 'cut');
     };
 
+    // Switching projects: red and black slabs sweep the preview, content swaps while it's covered.
     clearTimeout(briefingTimer);
-    render();
+    if (immediate || isReduced()) { render(); return; }
+    slabWipe();
+    J.kick(0.18, document.querySelector('.p5-container'));
+    briefingTimer = setTimeout(render, 120);
+}
+
+const SLAB = ['polygon(-20% 0, -20% 0, -40% 100%, -40% 100%)', 'polygon(-20% 0, 120% 0, 100% 100%, -40% 100%)', 'polygon(120% 0, 120% 0, 100% 100%, 100% 100%)'];
+function slabWipe() {
+    document.querySelectorAll('.pv-slab').forEach((s, n) => {
+        s.getAnimations().forEach(a => a.cancel());
+        s.animate([{ clipPath: SLAB[0] }, { clipPath: SLAB[1], offset: 0.45 }, { clipPath: SLAB[2] }],
+            { duration: 260, delay: n * 35, easing: 'cubic-bezier(0.7, 0, 0.3, 1)' });
+    });
+}
+
+// Tags stamp in one by one; highlights slide in.
+function stampDetails() {
+    document.querySelectorAll('#tech-stack > span').forEach((t, n) => t.animate(
+        [{ scale: '1.9', opacity: 0 }, { scale: '0.94', opacity: 1, offset: 0.7 }, { scale: '1', opacity: 1 }],
+        { duration: 130, delay: 30 + n * 40, easing: 'steps(3, end)', fill: 'backwards' }));
+    document.querySelectorAll('#proj-highlights li, #proj-desc, #proj-link').forEach((el, n) => el.animate(
+        [{ translate: '-24px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }],
+        { duration: 140, delay: 120 + n * 40, easing: 'cubic-bezier(0.2, 1.3, 0.4, 1)', fill: 'backwards' }));
+}
+
+// Mission list: new jagged shape, star marker steps to the item, small punch.
+function pickMission(btn, immediate) {
+    btn.style.setProperty('--cp', J.jag());
+    const marker = $('mission-marker');
+    const li = btn.parentElement;
+    if (!marker) return;
+    const to = `translate(0, ${Math.round(li.offsetTop + li.offsetHeight / 2 - 12)}px)`;
+    if (!immediate && !isReduced() && marker.dataset.t) {
+        marker.animate([{ transform: marker.dataset.t }, { transform: to }], { duration: 90, easing: 'steps(3, end)' });
+        btn.animate([{ translate: '10px 0', scale: '1.06' }, { translate: '-2px 0', scale: '1', offset: 0.6 }, { translate: '0 0', scale: '1' }],
+            { duration: 150, easing: 'cubic-bezier(0.2, 1.4, 0.4, 1)' });
+    }
+    marker.style.transform = to;
+    marker.dataset.t = to;
 }
 
 function loadTrailer(container, key) {
@@ -500,10 +577,7 @@ if (nameEl.animate) {
     }, 2600);
 }
 
-// Thumbnails that fail to load are removed (replaces the inline onerror, so a strict CSP works).
-content.addEventListener('error', (e) => {
-    if (e.target.matches && e.target.matches('.mission-thumb')) e.target.remove();
-}, true);
+
 
 // Pulse ends when the pointer leaves the whole menu, not each button (no flicker across the gaps).
 document.querySelector('.menu').addEventListener('mouseleave', () => bodyPulse(false));
@@ -513,7 +587,7 @@ $('sound-toggle').addEventListener('click', () => {
     if (soundOn) initAudio();
 });
 
-// Motion toggle: starts from the OS setting; a click saves the visitor's choice (juice.js stores it).
+// Motion toggle: starts on FULL for everyone; a click saves the visitor's choice (juice.js stores it).
 function syncMotionToggle() {
     const full = !isReduced();
     const btn = $('motion-toggle');
